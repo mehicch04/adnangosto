@@ -67,6 +67,13 @@ function Chip({
   );
 }
 
+const cursor = (d: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><circle cx='28' cy='28' r='26' fill='rgba(10,10,10,0.55)' stroke='rgba(255,255,255,0.85)' stroke-width='2'/><path d='${d}' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>`,
+  )}") 28 28`;
+const cursorPrev = `${cursor("M31 19l-9 9 9 9")}, w-resize`;
+const cursorNext = `${cursor("M25 19l9 9-9 9")}, e-resize`;
+
 function Arrow({ dir }: { dir: "left" | "right" }) {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -166,6 +173,18 @@ function Lightbox({
           className={`animate-[fade-in_0.25s_ease-out] object-contain p-4 sm:p-8 ${total > 1 ? "pb-20 sm:pb-24" : ""}`}
           priority
         />
+        <div aria-hidden="true" className="absolute inset-0 hidden sm:flex">
+          <div
+            onClick={prev}
+            className="h-full flex-1"
+            style={{ cursor: photo === 0 && !hasPrevClient ? "default" : cursorPrev }}
+          />
+          <div
+            onClick={next}
+            className="h-full flex-1"
+            style={{ cursor: atEnd && !hasNextClient ? "default" : cursorNext }}
+          />
+        </div>
         <button
           type="button"
           onClick={prev}
@@ -347,7 +366,7 @@ export function ClientGallery({ items }: { items: GalleryClient[] }) {
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Otvori fotografije${c.name ? `: ${c.name}` : ""}`}
-              className="group block w-full text-left"
+              className="group block w-full cursor-pointer text-left"
             >
               <span className="relative block aspect-square overflow-hidden rounded-lg bg-brand-paper-line shadow-[0_20px_40px_-28px_rgba(10,10,10,0.5)]">
                 <Image
