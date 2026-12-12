@@ -14,7 +14,7 @@ const image = z
   .trim()
   .refine(
     (v) =>
-      /^\/images\/transformacije\/[\w-]+\.(jpg|jpeg|png|webp)$/.test(v) ||
+      /^\/images\/(transformacije|klijenti)\/[\w-]+\.(jpg|jpeg|png|webp)$/.test(v) ||
       uploadedPath("transformacije").test(v),
     "Dodaj fotografiju.",
   );

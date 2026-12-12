@@ -141,7 +141,7 @@ function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={client.name ? `Fotografije: ${client.name}` : "Fotografije klijenta"}
-      className="fixed inset-0 z-[100] flex animate-[fade-in_0.2s_ease-out] flex-col bg-[#050505] text-white lg:flex-row"
+      className={`fixed inset-0 z-[100] flex animate-[fade-in_0.2s_ease-out] flex-col bg-[#050505] text-white ${hasText ? "lg:flex-row" : ""}`}
     >
       <div
         className="relative min-h-0 flex-1"
@@ -163,7 +163,7 @@ function Lightbox({
           fill
           sizes="(min-width: 1024px) 70vw, 100vw"
           quality={90}
-          className="animate-[fade-in_0.25s_ease-out] object-contain p-4 sm:p-8"
+          className={`animate-[fade-in_0.25s_ease-out] object-contain p-4 sm:p-8 ${total > 1 ? "pb-20 sm:pb-24" : ""}`}
           priority
         />
         <button
@@ -207,14 +207,18 @@ function Lightbox({
       </div>
 
       <aside
-        className={`relative flex shrink-0 flex-col border-t border-white/10 bg-brand-black px-5 py-5 sm:px-8 lg:border-t-0 lg:border-l lg:py-8 ${hasText ? "lg:w-[380px]" : "lg:w-[300px]"}`}
+        className={
+          hasText
+            ? "relative flex shrink-0 flex-col border-t border-white/10 bg-brand-black px-5 py-5 sm:px-8 lg:w-[380px] lg:border-t-0 lg:border-l lg:py-8"
+            : "flex shrink-0 flex-col gap-3 border-t border-white/10 bg-brand-black px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+        }
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Zatvori"
-          className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 lg:top-6 lg:right-6"
+          className={`absolute top-4 right-4 z-10 grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 ${hasText ? "lg:top-6 lg:right-6" : ""}`}
         >
           <svg
             viewBox="0 0 24 24"
@@ -228,9 +232,16 @@ function Lightbox({
         </button>
         <p className="text-[12px] font-bold tracking-[0.18em] text-brand-yellow uppercase">
           {kindLabel(client)} · {index + 1} / {list.length}
+          {!hasText && total > 1 && (
+            <span className="ml-3 font-semibold tracking-normal text-white/50 normal-case tabular-nums">
+              Fotografija {photo + 1} od {total}
+            </span>
+          )}
         </p>
         <div
-          className={`overflow-y-auto pr-12 lg:max-h-none lg:flex-1 ${hasText ? "mt-3 max-h-[24vh]" : "mt-1"}`}
+          className={
+            hasText ? "mt-3 max-h-[24vh] overflow-y-auto pr-12 lg:max-h-none lg:flex-1" : "hidden"
+          }
         >
           {client.result && (
             <p className="font-display text-4xl leading-[0.95] lg:text-5xl">{client.result}</p>
@@ -252,7 +263,7 @@ function Lightbox({
             </p>
           )}
         </div>
-        <div className="mt-4 flex gap-2 lg:mt-6">
+        <div className={hasText ? "mt-4 flex gap-2 lg:mt-6" : "flex gap-2 sm:w-[340px]"}>
           <button
             type="button"
             onClick={() => onIndex(index - 1)}
@@ -338,7 +349,7 @@ export function ClientGallery({ items }: { items: GalleryClient[] }) {
               aria-label={`Otvori fotografije${c.name ? `: ${c.name}` : ""}`}
               className="group block w-full text-left"
             >
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-brand-paper-line shadow-[0_20px_40px_-28px_rgba(10,10,10,0.5)]">
+              <span className="relative block aspect-square overflow-hidden rounded-lg bg-brand-paper-line shadow-[0_20px_40px_-28px_rgba(10,10,10,0.5)]">
                 <Image
                   src={c.photos[0]}
                   alt={c.alt}
