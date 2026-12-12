@@ -21,10 +21,10 @@ function layer(wide: string, tall: string, alt: string, quality: number, lead: b
   };
   const {
     props: { srcSet: desktop, src: desktopSrc },
-  } = getImageProps({ ...common, src: wide, width: 3200, height: 1800, sizes: sizes.desktop });
+  } = getImageProps({ ...common, src: wide, width: 3840, height: 2160, sizes: sizes.desktop });
   const {
     props: { srcSet: mobile, ...rest },
-  } = getImageProps({ ...common, src: tall, width: 1259, height: 1800, sizes: sizes.mobile });
+  } = getImageProps({ ...common, src: tall, width: 1680, height: 2400, sizes: sizes.mobile });
   if (lead) {
     const options = { as: "image" as const, fetchPriority: "high" as const };
     preload(desktopSrc, {
@@ -48,7 +48,7 @@ export async function Hero() {
     "/images/hero-adnan-wide.jpg",
     "/images/hero-adnan-tall.jpg",
     "Adnan Gosto u teretani",
-    75,
+    90,
     true,
   );
   const front = layer(
