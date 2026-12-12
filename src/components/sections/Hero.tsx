@@ -51,25 +51,33 @@ export async function Hero() {
     90,
     true,
   );
-  const front = layer(
-    "/images/hero-adnan-wide-cut.webp",
-    "/images/hero-adnan-cut.webp",
-    "",
-    90,
-    false,
-  );
+  const front = {
+    desktop: "/images/hero-adnan-wide-cut.webp",
+    mobile: "/images/hero-adnan-cut.webp",
+    rest: {
+      src: "/images/hero-adnan-cut.webp",
+      width: 1680,
+      height: 2400,
+      decoding: "async" as const,
+    },
+  };
+  preload(front.desktop, { as: "image", fetchPriority: "high", media: "(min-width: 1024px)" });
+  preload(front.mobile, { as: "image", fetchPriority: "high", media: "(max-width: 1023.98px)" });
   const [{ hero: t }, chat] = await Promise.all([getTexts(), contactLink()]);
   const wa = chat.kind === "whatsapp";
 
   return (
     <section id="hero" className="relative isolate min-h-[100svh] overflow-hidden bg-brand-black">
       <HeroDepth target="hero" />
+      <noscript>
+        <style>{"#hero .hero-anim{animation-play-state:running!important}"}</style>
+      </noscript>
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="hero-zoom absolute inset-0">
+        <div className="hero-zoom hero-anim absolute inset-0">
           <picture>
             <source media="(min-width: 1024px)" srcSet={photo.desktop} sizes={sizes.desktop} />
             <source srcSet={photo.mobile} sizes={sizes.mobile} />
-            <img {...photo.rest} alt="Adnan Gosto u teretani" className={fit} />
+            <img {...photo.rest} alt="Adnan Gosto u teretani" data-hero-img className={fit} />
           </picture>
           <div
             aria-hidden="true"
@@ -77,7 +85,7 @@ export async function Hero() {
           >
             <p className="text-center font-display text-[42vw] leading-[0.8] tracking-[-0.01em] text-brand-yellow select-none lg:pl-[16%] lg:text-[28vw]">
               {hero.word.split("").map((ch, i) => (
-                <span key={i} className="hero-letter" style={delay(0.2 + i * 0.06)}>
+                <span key={i} className="hero-letter hero-anim" style={delay(0.3 + i * 0.06)}>
                   {ch}
                 </span>
               ))}
@@ -86,25 +94,37 @@ export async function Hero() {
           <picture>
             <source media="(min-width: 1024px)" srcSet={front.desktop} sizes={sizes.desktop} />
             <source srcSet={front.mobile} sizes={sizes.mobile} />
-            <img {...front.rest} alt="" aria-hidden="true" className={fit} />
+            <img {...front.rest} alt="" aria-hidden="true" data-hero-img className={fit} />
           </picture>
         </div>
         <div className="absolute inset-0 hidden bg-gradient-to-r from-brand-black/80 to-transparent to-28% lg:block" />
         <div className="absolute inset-0 hidden bg-[radial-gradient(80%_75%_at_0%_100%,rgba(10,10,10,0.96)_35%,transparent_72%)] lg:block" />
         <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-brand-black via-brand-black/85 via-45% to-transparent lg:h-[42%] lg:via-brand-black/50 lg:via-50%" />
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/50 to-transparent" />
-        <div aria-hidden="true" className="hero-lights absolute inset-0 bg-brand-black" />
       </div>
 
       <div className="relative mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col justify-end px-5 pt-[50svh] pb-10 lg:pt-28 lg:pb-12">
         <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="max-w-xl">
             <h1 className="font-display text-[clamp(3.5rem,11vw,6.5rem)] leading-[0.86]">
-              <span className="block">{t.title}</span>
-              <span className="block">{t.titleAccent}</span>
+              <span className="block overflow-hidden pb-[0.04em]">
+                <span className="hero-line hero-anim block" style={delay(0.55)}>
+                  {t.title}
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.04em]">
+                <span className="hero-line hero-anim block" style={delay(0.65)}>
+                  {t.titleAccent}
+                </span>
+              </span>
             </h1>
-            <p className="mt-5 max-w-md text-[17px] text-white/75">{t.subtitle}</p>
-            <div className="fade-up mt-7 flex items-center gap-3" style={delay(0.63)}>
+            <p
+              className="fade-up hero-anim mt-5 max-w-md text-[17px] text-white/75"
+              style={delay(0.8)}
+            >
+              {t.subtitle}
+            </p>
+            <div className="fade-up hero-anim mt-7 flex items-center gap-3" style={delay(0.9)}>
               <a
                 href={hero.primaryCta.href}
                 className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-brand-yellow pr-1.5 pl-5 text-[15px] font-bold text-brand-black transition-colors hover:bg-white"
@@ -129,13 +149,13 @@ export async function Hero() {
                 <span className="hidden sm:inline">Pitaj me</span>
               </a>
             </div>
-            <div className="fade-up mt-7 border-t border-white/10 pt-5" style={delay(0.7)}>
+            <div className="fade-up hero-anim mt-7 border-t border-white/10 pt-5" style={delay(1)}>
               <HeroPaths />
             </div>
           </div>
           <ul
-            className="fade-up hidden w-72 divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/60 px-4 lg:block"
-            style={delay(0.75)}
+            className="fade-up hero-anim hidden w-72 divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/60 px-4 lg:block"
+            style={delay(1.1)}
           >
             {t.proof.map((p) => (
               <li

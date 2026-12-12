@@ -6,7 +6,17 @@ export function HeroDepth({ target }: { target: string }) {
   useEffect(() => {
     const el = document.getElementById(target);
     if (!el) return;
-    if (!matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    const imgs = [...el.querySelectorAll<HTMLImageElement>("img[data-hero-img]")];
+    let done = false;
+    const ready = () => {
+      if (done) return;
+      done = true;
+      el.dataset.ready = "";
+    };
+    const fallback = window.setTimeout(ready, 2500);
+    Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(ready);
+    if (!matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches)
+      return () => window.clearTimeout(fallback);
     let frame = 0;
     const onMove = (e: PointerEvent) => {
       cancelAnimationFrame(frame);
@@ -18,6 +28,7 @@ export function HeroDepth({ target }: { target: string }) {
     };
     el.addEventListener("pointermove", onMove);
     return () => {
+      window.clearTimeout(fallback);
       el.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(frame);
     };

@@ -189,25 +189,13 @@ body {
 }
 @keyframes hero-zoom {
   from {
-    transform: scale(1.07);
+    opacity: 0;
+    transform: scale(1.06);
   }
 }
-@keyframes hero-lights {
-  0% {
-    opacity: 1;
-  }
-  14% {
-    opacity: 0.2;
-  }
-  20% {
-    opacity: 0.85;
-  }
-  34% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
+@keyframes hero-line {
+  from {
+    transform: translateY(105%);
   }
 }
 @keyframes menu-pop {
@@ -235,11 +223,15 @@ body {
   animation: hero-letter 1s cubic-bezier(0.2, 0.75, 0.1, 1) var(--d, 0s) both;
 }
 .hero-zoom {
-  animation: hero-zoom 2s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation:
+    hero-zoom 2.2s cubic-bezier(0.2, 0.7, 0.1, 1) both,
+    fade-in 0.9s ease-out both;
 }
-.hero-lights {
-  pointer-events: none;
-  animation: hero-lights 1.2s ease-out 0.05s both;
+.hero-line {
+  animation: hero-line 0.9s cubic-bezier(0.2, 0.75, 0.1, 1) var(--d, 0s) both;
+}
+#hero:not([data-ready]) .hero-anim {
+  animation-play-state: paused;
 }
 .hero-depth {
   transform: translate3d(calc(var(--mx, 0) * -30px), calc(var(--my, 0) * -14px), 0);
@@ -257,14 +249,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
   .hero-letter,
+  .hero-line,
   .hero-zoom,
   .menu-pop,
   .sheet-up,
   .fade-in {
     animation: none;
-  }
-  .hero-lights {
-    display: none;
   }
   .hero-depth {
     transform: none;
