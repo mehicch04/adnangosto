@@ -12,6 +12,9 @@ export type Transformation = {
   src: string;
   alt: string;
   category: TransformationCategory;
+  gender: Gender;
+  featured: boolean;
+  photos: string[];
   name: string | null;
   label: string | null;
   result: string | null;
@@ -19,11 +22,16 @@ export type Transformation = {
   testimonial: string | null;
 };
 
+export type Gender = "muski" | "zenski";
+
 export type TransformationRow = {
   id: string;
   image: string | null;
   alt: string | null;
   category: TransformationCategory;
+  gender: Gender | null;
+  featured: boolean | null;
+  images: string[] | null;
   client_name: string | null;
   client_label: string | null;
   result: string | null;
@@ -34,7 +42,7 @@ export type TransformationRow = {
 };
 
 export const TRANSFORMATION_COLUMNS =
-  "id, image, alt, category, client_name, client_label, result, story, testimonial, position, is_active";
+  "id, image, alt, category, gender, featured, images, client_name, client_label, result, story, testimonial, position, is_active";
 
 export function categoryLabel(c: TransformationCategory) {
   return transformationCategories.find((x) => x.id === c)?.label ?? c;
@@ -50,6 +58,9 @@ export function fromRow(r: TransformationRow): Transformation | null {
       r.alt?.trim() ||
       `Transformacija${name ? `: ${name}` : " klijenta"}, fotografija prije i poslije suradnje`,
     category: r.category,
+    gender: r.gender ?? "muski",
+    featured: Boolean(r.featured),
+    photos: [r.image, ...(r.images ?? [])].map(imageSrc),
     name,
     label: r.client_label?.trim() || null,
     result: r.result?.trim() || null,
@@ -63,6 +74,9 @@ const fallback: Transformation[] = transformationPhotos.map((p, i) => ({
   src: p.src,
   alt: p.alt,
   category: p.category,
+  gender: "muski",
+  featured: true,
+  photos: [p.src],
   name: null,
   label: null,
   result: null,

@@ -7,6 +7,7 @@ export async function prepareImage(
   file: File,
   maxSide: number,
   keepAlpha = false,
+  quality = 0.86,
 ): Promise<Prepared> {
   if (!file.type.startsWith("image/")) throw new Error("Odaberi sliku (JPG, PNG ili WebP).");
   if (file.size > 25 * 1024 * 1024) throw new Error("Slika je prevelika. Najviše 25 MB.");
@@ -26,7 +27,7 @@ export async function prepareImage(
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
     const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), type, 0.86),
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), type, quality),
     );
     return { blob, ext: keepAlpha ? "png" : "jpg", type };
   } catch {
@@ -37,9 +38,13 @@ export async function prepareImage(
 export async function uploadImage(
   file: File,
   folder: "transformacije" | "sponzori" | "galerija",
-  { maxSide, keepAlpha = false }: { maxSide: number; keepAlpha?: boolean },
+  {
+    maxSide,
+    keepAlpha = false,
+    quality,
+  }: { maxSide: number; keepAlpha?: boolean; quality?: number },
 ): Promise<string> {
-  const { blob, ext, type } = await prepareImage(file, maxSide, keepAlpha);
+  const { blob, ext, type } = await prepareImage(file, maxSide, keepAlpha, quality);
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await createClient()
     .storage.from(MEDIA_BUCKET)

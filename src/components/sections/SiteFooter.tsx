@@ -11,7 +11,7 @@ const pages = [
   { label: "O meni", href: "/o-meni" },
   { label: "Cjenik", href: "/cjenik" },
   { label: "Rezultati", href: "/#rezultati" },
-  { label: "Transformacije", href: "/#transformacije" },
+  { label: "Transformacije", href: "/transformacije" },
   { label: "Česta pitanja", href: "/#pitanja" },
 ];
 

@@ -22,7 +22,10 @@ const image = z
 const schema = z.object({
   id: z.uuid().optional(),
   image,
+  images: z.array(image).max(5, "Najviše 6 fotografija po klijentu."),
   category: z.enum(["rekreativci", "takmicari"]),
+  gender: z.enum(["muski", "zenski"]),
+  featured: z.boolean(),
   name: text(60),
   label: text(80),
   result: text(60),
@@ -42,7 +45,10 @@ export async function saveTransformation(
   const { supabase } = await requireAdmin();
   const row = {
     image: t.image,
+    images: t.images,
     category: t.category,
+    gender: t.gender,
+    featured: t.featured,
     client_name: t.name || null,
     client_label: t.label || null,
     result: t.result || null,
@@ -54,13 +60,17 @@ export async function saveTransformation(
   if (t.id) {
     const { data: prev } = await supabase
       .from("transformations")
-      .select("image")
+      .select("image, images")
       .eq("id", t.id)
       .maybeSingle();
     if (!prev) return fail("Transformacija više ne postoji.");
     const { error } = await supabase.from("transformations").update(row).eq("id", t.id);
     if (error) return fail("Izmjene nisu sačuvane. Pokušaj ponovo.");
-    if (prev.image && prev.image !== t.image) await removeMedia(supabase, [prev.image]);
+    const keep = new Set([t.image, ...t.images]);
+    await removeMedia(
+      supabase,
+      [prev.image, ...((prev.images as string[] | null) ?? [])].filter((p) => p && !keep.has(p)),
+    );
     refreshContent("transformacije");
     return { ok: true, message: "Sačuvano. Izmjena je već na sajtu.", id: t.id };
   }
@@ -90,12 +100,12 @@ export async function deleteTransformation(id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
   const { data: prev } = await supabase
     .from("transformations")
-    .select("image")
+    .select("image, images")
     .eq("id", id)
     .maybeSingle();
   const { error } = await supabase.from("transformations").delete().eq("id", id);
   if (error) return fail("Brisanje nije uspjelo.");
-  await removeMedia(supabase, [prev?.image]);
+  await removeMedia(supabase, [prev?.image, ...((prev?.images as string[] | null) ?? [])]);
   refreshContent("transformacije");
   return { ok: true, message: "Transformacija je obrisana." };
 }

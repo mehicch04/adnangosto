@@ -16,8 +16,10 @@ export async function Transformations({
   ctaHref?: string;
   ctaLabel?: string;
 } = {}) {
-  const items = await getTransformations();
-  if (items.length === 0) return null;
+  const all = await getTransformations();
+  if (all.length === 0) return null;
+  const featured = all.filter((t) => t.featured);
+  const items = (featured.length ? featured : all).slice(0, 10);
   const tabs = transformationCategories
     .map((c) => ({ ...c, photos: items.filter((p) => p.category === c.id) }))
     .filter((t) => t.photos.length > 0);
@@ -80,12 +82,20 @@ export async function Transformations({
           <p className="font-display text-4xl leading-none sm:text-5xl">
             Sljedeća može biti tvoja.
           </p>
-          <Link
-            href={ctaHref}
-            className="inline-flex min-h-12 items-center rounded-sm bg-brand-black px-7 text-[13px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-brand-yellow hover:text-brand-black"
-          >
-            {ctaLabel}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/transformacije"
+              className="inline-flex min-h-12 items-center rounded-sm border-2 border-brand-black px-7 text-[13px] font-bold tracking-[0.14em] uppercase transition-colors hover:bg-brand-black hover:text-white"
+            >
+              Sve transformacije ({all.length})
+            </Link>
+            <Link
+              href={ctaHref}
+              className="inline-flex min-h-12 items-center rounded-sm bg-brand-black px-7 text-[13px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-brand-yellow hover:text-brand-black"
+            >
+              {ctaLabel}
+            </Link>
+          </div>
         </div>
       </div>
     </section>

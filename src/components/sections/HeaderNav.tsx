@@ -20,7 +20,7 @@ export type MenuPackage = {
 };
 
 const links = [
-  { label: "Transformacije", href: "/#transformacije" },
+  { label: "Transformacije", href: "/transformacije" },
   { label: "Rezultati", href: "/#rezultati" },
   { label: "O meni", href: "/o-meni" },
   { label: "Pitanja", href: "/#pitanja" },
@@ -28,7 +28,7 @@ const links = [
 
 const mobileLinks = [
   { label: "Paketi", href: "/#suradnja" },
-  { label: "Transformacije", href: "/#transformacije" },
+  { label: "Transformacije", href: "/transformacije" },
   { label: "Rezultati", href: "/#rezultati" },
   { label: "O meni", href: "/o-meni" },
   { label: "Cjenik", href: "/cjenik" },
