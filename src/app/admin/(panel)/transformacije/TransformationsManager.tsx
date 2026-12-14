@@ -123,11 +123,11 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
     setSaving(true);
     try {
       const image = file
-        ? await uploadImage(file, "transformacije", { maxSide: 2400, quality: 0.92 })
+        ? await uploadImage(file, "transformacije", { maxSide: 1800, quality: 0.88 })
         : draft.image;
       const uploaded: string[] = [];
       for (const f of extraFiles)
-        uploaded.push(await uploadImage(f, "transformacije", { maxSide: 2400, quality: 0.92 }));
+        uploaded.push(await uploadImage(f, "transformacije", { maxSide: 1800, quality: 0.88 }));
       const images = [...draft.images, ...uploaded].slice(0, 5);
       const res = await saveTransformation({
         id: draft.id,

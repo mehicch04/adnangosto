@@ -21,6 +21,11 @@ type KindFilter = "sve" | "rekreativci" | "takmicari";
 
 const PAGE = 12;
 
+const small = (src: string) =>
+  /^\/images\/(klijenti|transformacije)\/[\w-]+\.jpg$/.test(src)
+    ? src.replace(/\.jpg$/, "-sm.webp")
+    : src;
+
 const genders: { id: GenderFilter; label: string }[] = [
   { id: "sve", label: "Svi" },
   { id: "muski", label: "Muškarci" },
@@ -218,7 +223,7 @@ function Lightbox({
                     : "border-transparent opacity-50 hover:opacity-100"
                 }`}
               >
-                <Image src={p} alt="" fill sizes="56px" className="object-cover" />
+                <Image src={small(p)} alt="" fill sizes="56px" className="object-cover" />
               </button>
             ))}
           </div>
@@ -370,7 +375,7 @@ export function ClientGallery({ items }: { items: GalleryClient[] }) {
             >
               <span className="relative block aspect-square overflow-hidden rounded-lg bg-brand-paper-line shadow-[0_20px_40px_-28px_rgba(10,10,10,0.5)]">
                 <Image
-                  src={c.photos[0]}
+                  src={small(c.photos[0])}
                   alt={c.alt}
                   fill
                   sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw"

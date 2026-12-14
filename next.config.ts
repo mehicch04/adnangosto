@@ -9,8 +9,7 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [75, 90],
+    unoptimized: true,
     remotePatterns: supabaseHost
       ? [
           {

@@ -45,8 +45,8 @@ function layer(wide: string, tall: string, alt: string, quality: number, lead: b
 
 export async function Hero() {
   const photo = layer(
-    "/images/hero-adnan-wide.jpg",
-    "/images/hero-adnan-tall.jpg",
+    "/images/hero-adnan-wide.webp",
+    "/images/hero-adnan-tall.webp",
     "Adnan Gosto u teretani",
     90,
     true,
