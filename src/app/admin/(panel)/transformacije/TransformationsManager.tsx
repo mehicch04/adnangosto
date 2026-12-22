@@ -7,6 +7,7 @@ import { EditorDialog } from "@/components/admin/EditorDialog";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import {
   ArrowDownIcon,
+  ArrowTopIcon,
   ArrowUpIcon,
   CompareIcon,
   EyeIcon,
@@ -17,16 +18,16 @@ import {
 } from "@/components/admin/icons";
 import { useToast } from "@/components/admin/Toaster";
 import { Badge, Button, EmptyState, Field, inputClass } from "@/components/admin/ui";
-import { uploadImage } from "@/lib/admin/upload";
-import { imageSrc } from "@/lib/media";
+import { uploadPhoto } from "@/lib/admin/upload";
+import { imageSrc, smallSrc } from "@/lib/media";
 import {
   deleteTransformation,
+  firstTransformation,
   saveTransformation,
   saveTransformationOrder,
   setTransformationVisible,
+  swapTransformations,
 } from "./actions";
-
-type Category = "rekreativci" | "takmicari";
 
 export type AdminTransformation = {
   id: string;
@@ -34,7 +35,6 @@ export type AdminTransformation = {
   src: string | null;
   images: string[];
   extraSrc: string[];
-  category: Category;
   gender: "muski" | "zenski";
   featured: boolean;
   name: string;
@@ -45,19 +45,22 @@ export type AdminTransformation = {
   visible: boolean;
 };
 
-type Draft = Omit<AdminTransformation, "id" | "src"> & { id?: string; src: string | null };
+type Gender = AdminTransformation["gender"];
 
-const categories: { id: Category; label: string }[] = [
-  { id: "rekreativci", label: "Rekreativci" },
-  { id: "takmicari", label: "Natjecatelji" },
+const EXTRA = 11;
+
+const genders: { id: Gender; label: string }[] = [
+  { id: "muski", label: "Muškarci" },
+  { id: "zenski", label: "Žene" },
 ];
+
+type Draft = Omit<AdminTransformation, "id" | "src"> & { id?: string; src: string | null };
 
 const empty: Draft = {
   image: "",
   src: null,
   images: [],
   extraSrc: [],
-  category: "rekreativci",
   gender: "muski",
   featured: false,
   name: "",
@@ -85,7 +88,7 @@ function Counter({ value, max }: { value: string; max: number }) {
 export function TransformationsManager({ initial }: { initial: AdminTransformation[] }) {
   const toast = useToast();
   const [items, setItems] = useState(initial);
-  const [filter, setFilter] = useState<Category | "sve">("sve");
+  const [filter, setFilter] = useState<Gender | "sve">("sve");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
@@ -94,11 +97,11 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
   const [removing, setRemoving] = useState<AdminTransformation | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const shown = filter === "sve" ? items : items.filter((t) => t.category === filter);
-  const count = (c: Category) => items.filter((t) => t.category === c).length;
+  const shown = filter === "sve" ? items : items.filter((t) => t.gender === filter);
+  const count = (g: Gender) => items.filter((t) => t.gender === g).length;
 
   const openNew = () => {
-    setDraft({ ...empty, category: filter === "sve" ? "rekreativci" : filter });
+    setDraft({ ...empty, gender: filter === "sve" ? "muski" : filter });
     setFile(null);
     setExtraFiles([]);
     setImageError(null);
@@ -123,17 +126,16 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
     setSaving(true);
     try {
       const image = file
-        ? await uploadImage(file, "transformacije", { maxSide: 1800, quality: 0.88 })
+        ? (await uploadPhoto(file, "transformacije", { maxSide: 1800 })).path
         : draft.image;
       const uploaded: string[] = [];
       for (const f of extraFiles)
-        uploaded.push(await uploadImage(f, "transformacije", { maxSide: 1800, quality: 0.88 }));
-      const images = [...draft.images, ...uploaded].slice(0, 5);
+        uploaded.push((await uploadPhoto(f, "transformacije", { maxSide: 1800 })).path);
+      const images = [...draft.images, ...uploaded].slice(0, EXTRA);
       const res = await saveTransformation({
         id: draft.id,
         image,
         images,
-        category: draft.category,
         gender: draft.gender,
         featured: draft.featured,
         name: draft.name,
@@ -170,8 +172,18 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
     next.splice(index + dir, 0, item);
     setItems(next);
     startTransition(async () => {
+      const swapped = await swapTransformations(item.id, items[index + dir].id);
+      if (swapped.ok) return;
       const res = await saveTransformationOrder(next.map((t) => t.id));
       if (!res.ok) toast(res.message, "error");
+    });
+  };
+
+  const first = (t: AdminTransformation) => {
+    setItems((all) => [t, ...all.filter((x) => x.id !== t.id)]);
+    startTransition(async () => {
+      const res = await firstTransformation(t.id);
+      toast(res.message, res.ok ? "success" : "error");
     });
   };
 
@@ -201,12 +213,12 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Vrsta"
+          aria-label="Prikaži"
           className="inline-flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1"
         >
           {[
             { id: "sve" as const, label: "Sve", n: items.length },
-            ...categories.map((c) => ({ ...c, n: count(c.id) })),
+            ...genders.map((g) => ({ ...g, n: count(g.id) })),
           ].map((c) => (
             <button
               key={c.id}
@@ -234,7 +246,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
           <EmptyState
             icon={<CompareIcon className="size-6" />}
             title="Još nema transformacija"
-            text="Dodaj fotografiju prije i poslije, a uz nju po želji rezultat, kratku priču i izjavu klijenta."
+            text="Dodaj fotografiju, a uz nju po želji još fotografija iste osobe, rezultat i izjavu."
             action={
               <Button type="button" onClick={openNew}>
                 <PlusIcon className="size-[18px]" />
@@ -261,7 +273,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                 >
                   {t.src && (
                     <Image
-                      src={t.src}
+                      src={smallSrc(t.src)}
                       alt=""
                       fill
                       sizes="(min-width: 1280px) 260px, (min-width: 640px) 33vw, 50vw"
@@ -269,9 +281,6 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                     />
                   )}
                   <span className="absolute top-2 left-2 flex flex-wrap gap-1.5">
-                    <Badge className="bg-black/70 text-white backdrop-blur">
-                      {t.category === "takmicari" ? "Natjecatelj" : "Rekreativac"}
-                    </Badge>
                     {t.featured && (
                       <Badge className="bg-brand-yellow text-brand-black">Početna</Badge>
                     )}
@@ -296,6 +305,16 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                   </p>
                 </div>
                 <div className="mt-2 flex items-center gap-0.5 border-t border-white/[0.06] px-1.5 py-1.5">
+                  <button
+                    type="button"
+                    className={iconBtn}
+                    aria-label="Stavi na prvo mjesto"
+                    title="Stavi na prvo mjesto"
+                    disabled={index === 0 || pending}
+                    onClick={() => first(t)}
+                  >
+                    <ArrowTopIcon className="size-4" />
+                  </button>
                   <button
                     type="button"
                     className={iconBtn}
@@ -375,7 +394,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
             <ImagePicker
               className="max-w-72"
               label="Naslovna fotografija"
-              hint="Prikazuje se na kartici u galeriji."
+              hint="Prva slika u galeriji. Najbolje kad je osoba okrenuta naprijed."
               current={draft.src}
               file={file}
               error={imageError}
@@ -385,30 +404,10 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
               }}
             />
             <div>
-              <p className="mb-1.5 text-[13px] font-semibold text-white/80">Vrsta</p>
-              <div className="grid grid-cols-2 gap-2">
-                {categories.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={draft.category === c.id}
-                    onClick={() => set("category", c.id)}
-                    className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
-                      draft.category === c.id
-                        ? "border-brand-yellow/60 bg-brand-yellow/10 text-brand-yellow"
-                        : "border-white/10 text-white/65 hover:border-white/25"
-                    }`}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
               <p className="mb-1.5 text-[13px] font-semibold text-white/80">
                 Ostale fotografije{" "}
                 <span className="font-normal text-white/45">
-                  ({draft.images.length + extraFiles.length} od 5)
+                  ({draft.images.length + extraFiles.length} od {EXTRA})
                 </span>
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -418,7 +417,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                     className="group relative aspect-[4/5] overflow-hidden rounded-lg bg-black/40"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt="" className="size-full object-cover" />
+                    <img src={smallSrc(src)} alt="" className="size-full object-cover" />
                     <button
                       type="button"
                       aria-label="Ukloni fotografiju"
@@ -455,7 +454,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                     </button>
                   </div>
                 ))}
-                {draft.images.length + extraFiles.length < 5 && (
+                {draft.images.length + extraFiles.length < EXTRA && (
                   <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-lg border border-dashed border-white/15 text-white/50 transition-colors hover:border-white/35 hover:text-white">
                     <PlusIcon className="size-5" />
                     <span className="sr-only">Dodaj fotografije</span>
@@ -467,7 +466,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                       onChange={(e) => {
                         const files = Array.from(e.target.files ?? []);
                         setExtraFiles((all) =>
-                          [...all, ...files].slice(0, 5 - (draft?.images.length ?? 0)),
+                          [...all, ...files].slice(0, EXTRA - (draft?.images.length ?? 0)),
                         );
                         e.target.value = "";
                       }}
@@ -508,7 +507,7 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
               <span>
                 <span className="block text-sm font-semibold">Istakni na početnoj</span>
                 <span className="block text-[13px] text-white/45">
-                  Na početnoj se prikazuje do 10 istaknutih, ostali su na stranici Transformacije.
+                  Na početnoj se vrti do 16 istaknutih, ostali su na stranici Transformacije.
                 </span>
               </span>
               <input

@@ -19,6 +19,8 @@ const areaClass = `${inputClass} h-auto min-h-28 resize-y py-2.5 leading-relaxed
 const iconBtn =
   "grid size-9 shrink-0 place-items-center rounded-lg text-white/50 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-25";
 
+const clean = (lines: string[]) => lines.map((l) => l.trim()).filter(Boolean);
+
 function Counter({ value, max }: { value: string; max: number }) {
   return (
     <span
@@ -134,8 +136,14 @@ export function TextsEditor({
         if (JSON.stringify(texts[key]) === JSON.stringify(saved[key])) continue;
         const value =
           key === "hero"
-            ? { ...texts.hero, proof: texts.hero.proof.map((p) => p.trim()).filter(Boolean) }
-            : texts[key];
+            ? { ...texts.hero, proof: clean(texts.hero.proof) }
+            : key === "athletes"
+              ? {
+                  ...texts.athletes,
+                  results: clean(texts.athletes.results),
+                  names: clean(texts.athletes.names),
+                }
+              : texts[key];
         const res = await saveTexts(key, value);
         toast(res.message, res.ok ? "success" : "error");
         if (!res.ok) return;
@@ -169,7 +177,7 @@ export function TextsEditor({
               onChange={(e) => patch("hero", { title: e.target.value })}
             />
           </Field>
-          <Field label="Naslov, drugi red" htmlFor="h-accent" hint="Prikazuje se žutom bojom.">
+          <Field label="Naslov, drugi red" htmlFor="h-accent" hint="Nastavak naslova.">
             <input
               id="h-accent"
               className={inputClass}
@@ -179,6 +187,15 @@ export function TextsEditor({
             />
           </Field>
         </div>
+        <Field label="Treći red" htmlFor="h-tag" hint="Manji žuti red ispod naslova.">
+          <input
+            id="h-tag"
+            className={inputClass}
+            value={h.tagline}
+            maxLength={80}
+            onChange={(e) => patch("hero", { tagline: e.target.value })}
+          />
+        </Field>
         <Area
           id="h-sub"
           label="Podnaslov"
@@ -232,6 +249,71 @@ export function TextsEditor({
           rows={6}
           onChange={(v) => patch("about", { text: v })}
         />
+      </Panel>
+    );
+  }
+
+  if (tab === "athletes") {
+    const a = texts.athletes;
+    const count = clean(a.names).length;
+    return (
+      <Panel
+        title="Natjecatelji"
+        description="Brojka, rezultati i popis imena. Fotografije su u dijelu Fotografije."
+        dirty={dirty("athletes")}
+        saving={saving}
+        onSave={() => save("athletes")}
+        onReset={() => setTexts((t) => ({ ...t, athletes: defaults.athletes }))}
+      >
+        <Field
+          label="Zlatne medalje"
+          htmlFor="n-medals"
+          hint="Velika brojka pored naslova. Prazno ako je ne želiš prikazati."
+        >
+          <input
+            id="n-medals"
+            className={`${inputClass} max-w-40`}
+            value={a.medals}
+            maxLength={12}
+            placeholder="100+"
+            onChange={(e) => patch("athletes", { medals: e.target.value })}
+          />
+        </Field>
+        <div>
+          <label
+            htmlFor="n-results"
+            className="mb-1.5 block text-[13px] font-semibold text-white/80"
+          >
+            Najznačajniji rezultati
+          </label>
+          <textarea
+            id="n-results"
+            rows={5}
+            className={areaClass}
+            value={a.results.join("\n")}
+            onChange={(e) => patch("athletes", { results: e.target.value.split("\n") })}
+          />
+          <p className="mt-1.5 text-[13px] text-white/45">Jedan rezultat u svakom redu, do 6.</p>
+        </div>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-3">
+            <label htmlFor="n-names" className="text-[13px] font-semibold text-white/80">
+              Popis imena
+            </label>
+            <span className="text-xs text-white/35 tabular-nums">{count}</span>
+          </div>
+          <textarea
+            id="n-names"
+            rows={14}
+            className={areaClass}
+            value={a.names.join("\n")}
+            placeholder={"Ime i prezime\nIme i prezime"}
+            onChange={(e) => patch("athletes", { names: e.target.value.split("\n") })}
+          />
+          <p className="mt-1.5 text-[13px] text-white/45">
+            Jedno ime u svakom redu. Možeš zalijepiti cijeli popis odjednom.
+          </p>
+        </div>
       </Panel>
     );
   }

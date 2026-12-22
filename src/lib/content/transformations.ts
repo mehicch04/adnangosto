@@ -1,9 +1,6 @@
 import "server-only";
-import {
-  transformationCategories,
-  transformationPhotos,
-  type TransformationCategory,
-} from "@/content/site";
+import type { GalleryClient } from "@/components/gallery/ClientLightbox";
+import { defaultClients, type ClientGender } from "@/content/clients";
 import { cachedContent } from "@/lib/content/store";
 import { imageSrc } from "@/lib/media";
 
@@ -11,8 +8,7 @@ export type Transformation = {
   id: string;
   src: string;
   alt: string;
-  category: TransformationCategory;
-  gender: Gender;
+  gender: ClientGender;
   featured: boolean;
   photos: string[];
   name: string | null;
@@ -22,14 +18,11 @@ export type Transformation = {
   testimonial: string | null;
 };
 
-export type Gender = "muski" | "zenski";
-
 export type TransformationRow = {
   id: string;
   image: string | null;
   alt: string | null;
-  category: TransformationCategory;
-  gender: Gender | null;
+  gender: ClientGender | null;
   featured: boolean | null;
   images: string[] | null;
   client_name: string | null;
@@ -42,11 +35,7 @@ export type TransformationRow = {
 };
 
 export const TRANSFORMATION_COLUMNS =
-  "id, image, alt, category, gender, featured, images, client_name, client_label, result, story, testimonial, position, is_active";
-
-export function categoryLabel(c: TransformationCategory) {
-  return transformationCategories.find((x) => x.id === c)?.label ?? c;
-}
+  "id, image, alt, gender, featured, images, client_name, client_label, result, story, testimonial, position, is_active";
 
 export function fromRow(r: TransformationRow): Transformation | null {
   if (!r.image) return null;
@@ -56,8 +45,7 @@ export function fromRow(r: TransformationRow): Transformation | null {
     src: imageSrc(r.image),
     alt:
       r.alt?.trim() ||
-      `Transformacija${name ? `: ${name}` : " klijenta"}, fotografija prije i poslije suradnje`,
-    category: r.category,
+      `Transformacija ${name ?? (r.gender === "zenski" ? "klijentice" : "klijenta")}`,
     gender: r.gender ?? "muski",
     featured: Boolean(r.featured),
     photos: [r.image, ...(r.images ?? [])].map(imageSrc),
@@ -69,14 +57,13 @@ export function fromRow(r: TransformationRow): Transformation | null {
   };
 }
 
-const fallback: Transformation[] = transformationPhotos.map((p, i) => ({
-  id: `local-${i}`,
-  src: p.src,
-  alt: p.alt,
-  category: p.category,
-  gender: "muski",
-  featured: true,
-  photos: [p.src],
+const fallback: Transformation[] = defaultClients.map((c, i) => ({
+  id: `klijent-${i + 1}`,
+  src: c.photos[0],
+  alt: c.gender === "zenski" ? "Transformacija klijentice" : "Transformacija klijenta",
+  gender: c.gender,
+  featured: c.featured,
+  photos: c.photos,
   name: null,
   label: null,
   result: null,
@@ -101,6 +88,11 @@ export const getTransformations = cachedContent<Transformation[]>(
   fallback,
 );
 
+export function toGalleryClient(t: Transformation): GalleryClient {
+  const { id, photos, alt, gender, name, label, result, story, testimonial } = t;
+  return { id, photos, alt, gender, name, label, result, story, testimonial };
+}
+
 export type Testimonial = { id: string; name: string; role: string; quote: string };
 
 export async function getTestimonials(): Promise<Testimonial[]> {
@@ -111,8 +103,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
           {
             id: t.id,
             name: t.name ?? "Klijent",
-            role:
-              t.label ?? t.result ?? (t.category === "takmicari" ? "Natjecatelj" : "Rekreativac"),
+            role: t.label ?? t.result ?? "Klijent",
             quote: t.testimonial,
           },
         ]

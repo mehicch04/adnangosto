@@ -10,13 +10,13 @@ const pages = [
   { label: "Početna", href: "/" },
   { label: "O meni", href: "/o-meni" },
   { label: "Cjenik", href: "/cjenik" },
-  { label: "Rezultati", href: "/#rezultati" },
   { label: "Transformacije", href: "/transformacije" },
+  { label: "Natjecatelji", href: "/natjecatelji" },
   { label: "Česta pitanja", href: "/#pitanja" },
 ];
 
 export async function SiteFooter() {
-  const [chat, { terms }] = await Promise.all([contactLink(), getTexts()]);
+  const [chat, { terms, shop }] = await Promise.all([contactLink(), getTexts()]);
   const packages = await getPackages();
   return (
     <footer className="relative isolate overflow-hidden border-t border-brand-line bg-brand-black">
@@ -73,6 +73,18 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              {shop.url && (
+                <li>
+                  <a
+                    href={shop.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-white/75 transition-colors hover:text-white"
+                  >
+                    {site.shop.name} web shop
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
 

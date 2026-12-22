@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import { Hero } from "@/components/sections/Hero";
 import { Packages } from "@/components/sections/Packages";
-import { ClientResults } from "@/components/sections/ClientResults";
+import { Competitors } from "@/components/sections/Competitors";
 import { Transformations } from "@/components/sections/Transformations";
 import { About } from "@/components/sections/About";
 import { Process } from "@/components/sections/Process";
@@ -36,7 +36,7 @@ export default async function HomePage() {
     "@type": "Person",
     name: "Adnan Gosto",
     url: siteUrl,
-    image: `${siteUrl}/images/om-majica.jpg`,
+    image: `${siteUrl}/images/om-adnan.webp`,
     jobTitle: "IFBB Pro i trener",
     sameAs: [site.instagram],
     makesOffer: packages.map((p) => ({
@@ -67,7 +67,7 @@ export default async function HomePage() {
         <Process />
         <Packages />
         <Testimonials items={testimonials} />
-        <ClientResults />
+        <Competitors />
         <About />
         <Sponsors />
         <ShopPromo />

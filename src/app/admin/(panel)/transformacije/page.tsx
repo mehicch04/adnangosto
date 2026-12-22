@@ -19,7 +19,6 @@ export default async function TransformationsPage() {
     src: r.image ? imageSrc(r.image) : null,
     images: r.images ?? [],
     extraSrc: (r.images ?? []).map(imageSrc),
-    category: r.category,
     gender: r.gender ?? "muski",
     featured: Boolean(r.featured),
     name: r.client_name ?? "",
@@ -34,7 +33,7 @@ export default async function TransformationsPage() {
     <>
       <PageHeader
         title="Transformacije"
-        description="Galerija klijenata. Do 6 fotografija po klijentu, s rezultatom, pričom i izjavom. Istaknuti se prikazuju na početnoj."
+        description="Galerija klijenata. Do 12 fotografija po osobi, prva neka bude od naprijed. Istaknuti se prikazuju na početnoj."
       />
       <TransformationsManager initial={items} />
     </>

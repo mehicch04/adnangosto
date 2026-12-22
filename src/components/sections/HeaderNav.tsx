@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRightIcon, InstagramIcon, TickIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { PRICE_ANCHOR_LABEL } from "@/content/packages";
+import { site } from "@/content/site";
 import type { ContactLink } from "@/lib/contact";
 
 export type MenuPackage = {
@@ -21,7 +22,7 @@ export type MenuPackage = {
 
 const links = [
   { label: "Transformacije", href: "/transformacije" },
-  { label: "Rezultati", href: "/#rezultati" },
+  { label: "Natjecatelji", href: "/natjecatelji" },
   { label: "O meni", href: "/o-meni" },
   { label: "Pitanja", href: "/#pitanja" },
 ];
@@ -29,7 +30,7 @@ const links = [
 const mobileLinks = [
   { label: "Paketi", href: "/#suradnja" },
   { label: "Transformacije", href: "/transformacije" },
-  { label: "Rezultati", href: "/#rezultati" },
+  { label: "Natjecatelji", href: "/natjecatelji" },
   { label: "O meni", href: "/o-meni" },
   { label: "Cjenik", href: "/cjenik" },
   { label: "Pitanja", href: "/#pitanja" },
@@ -37,10 +38,12 @@ const mobileLinks = [
 
 const photos: Record<string, { src: string; pos: string }> = {
   "online-coaching": { src: "/images/om-ledja.jpg", pos: "object-[50%_20%]" },
-  "paket-12-tjedana": { src: "/images/transformacije/tr-01.jpg", pos: "object-[50%_30%]" },
+  "paket-12-tjedana": { src: "/images/klijenti/n192-sm.webp", pos: "object-[50%_30%]" },
   "coaching-i-edukacija": { src: "/images/om-konstrukcija.jpg", pos: "object-[50%_40%]" },
-  "natjecateljske-pripreme": { src: "/images/takmicari/t1.jpg", pos: "object-[50%_20%]" },
+  "natjecateljske-pripreme": { src: "/images/natjecatelji/n01.webp", pos: "object-[50%_25%]" },
 };
+
+const SHOP_NAME = site.shop.name;
 
 const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
@@ -52,7 +55,15 @@ function ChatIcon({ chat, className }: { chat: ContactLink; className?: string }
   );
 }
 
-export function HeaderNav({ packages, chat }: { packages: MenuPackage[]; chat: ContactLink }) {
+export function HeaderNav({
+  packages,
+  chat,
+  shop,
+}: {
+  packages: MenuPackage[];
+  chat: ContactLink;
+  shop: string | null;
+}) {
   const pathname = usePathname();
   const [panel, setPanel] = useState(false);
   const [armed, setArmed] = useState(false);
@@ -194,7 +205,7 @@ export function HeaderNav({ packages, chat }: { packages: MenuPackage[]; chat: C
 
   const packagesActive = pathname.startsWith("/paketi") || pathname === "/cjenik";
   const linkClass = (on: boolean) =>
-    `relative inline-flex items-center text-[13px] font-bold tracking-[0.16em] uppercase transition-colors duration-300 ${
+    `relative inline-flex items-center text-[13px] font-bold tracking-[0.08em] whitespace-nowrap uppercase xl:tracking-[0.16em] transition-colors duration-300 ${
       on ? "text-white" : "text-white/70 hover:text-white"
     }`;
 
@@ -236,7 +247,7 @@ export function HeaderNav({ packages, chat }: { packages: MenuPackage[]; chat: C
               <div
                 ref={pill}
                 onMouseLeave={() => !panel && place(activeItem())}
-                className="relative flex h-full items-stretch gap-8"
+                className="relative flex h-full items-stretch gap-6 xl:gap-8"
               >
                 <div ref={item} onMouseEnter={enter} onMouseLeave={leave} className="flex">
                   <button
@@ -538,6 +549,18 @@ export function HeaderNav({ packages, chat }: { packages: MenuPackage[]; chat: C
                 </li>
               ))}
             </ul>
+            {shop && (
+              <a
+                href={shop}
+                target="_blank"
+                rel="noopener"
+                className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-brand-black/60 px-4 transition-colors active:bg-white/5"
+              >
+                <span className="font-semibold">{SHOP_NAME} web shop</span>
+                <span className="ml-auto text-sm text-white/50">Suplementi</span>
+                <ArrowRightIcon className="size-4 -rotate-45 text-brand-yellow" />
+              </a>
+            )}
             <p className="mt-5 text-xs font-bold tracking-[0.16em] text-white/45 uppercase">
               Paketi
             </p>

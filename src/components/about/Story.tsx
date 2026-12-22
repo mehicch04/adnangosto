@@ -8,11 +8,11 @@ export function Story() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
             <Image
-              src="/images/om-profil.jpg"
-              alt="Portret Adnana Goste"
+              src="/images/om-prica.webp"
+              alt="Adnan Gosto u teretani"
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover"
+              className="object-cover object-[60%_30%]"
             />
           </div>
         </div>

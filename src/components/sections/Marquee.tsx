@@ -20,14 +20,16 @@ function Row({ hidden }: { hidden?: boolean }) {
 
 export function Marquee() {
   return (
-    <section
-      aria-label="Natjecanja"
-      className="-rotate-1 overflow-hidden border-y-4 border-brand-black bg-brand-yellow py-4 text-brand-black lg:py-6"
-    >
-      <div className="flex w-max animate-marquee will-change-transform [backface-visibility:hidden] hover:[animation-play-state:paused]">
-        <Row />
-        <Row hidden />
-      </div>
-    </section>
+    <div className="overflow-x-clip">
+      <section
+        aria-label="Natjecanja"
+        className="-rotate-1 overflow-hidden border-y-4 border-brand-black bg-brand-yellow py-4 text-brand-black lg:py-6"
+      >
+        <div className="flex w-max animate-marquee will-change-transform [backface-visibility:hidden] hover:[animation-play-state:paused]">
+          <Row />
+          <Row hidden />
+        </div>
+      </section>
+    </div>
   );
 }

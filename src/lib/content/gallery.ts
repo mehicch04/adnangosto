@@ -1,26 +1,42 @@
 import "server-only";
-import { gallery } from "@/content/about";
-import { GALLERY_KEY, parseGallery, type GalleryItem } from "@/content/gallery";
+import { galleries, parseGallery, type GalleryId, type GalleryItem } from "@/content/gallery";
 import { cachedContent } from "@/lib/content/store";
-import { imageSrc } from "@/lib/media";
+import { imageSrc, smallSrc } from "@/lib/media";
 
-export type GalleryPhoto = { src: string; alt: string };
+export type Photo = { src: string; small: string; alt: string; w: number; h: number };
 
-const fallback: GalleryPhoto[] = gallery.map((g) => ({ src: g.src, alt: g.alt }));
+function toPhotos(id: GalleryId, items: GalleryItem[]): Photo[] {
+  const { alt } = galleries[id];
+  return items.map((g, i) => {
+    const src = imageSrc(g.path);
+    return {
+      src,
+      small: smallSrc(src),
+      alt: g.alt || `${alt}, fotografija ${i + 1}`,
+      w: g.w ?? 2,
+      h: g.h ?? 3,
+    };
+  });
+}
 
-export const getGallery = cachedContent<GalleryPhoto[]>(
-  "galerija",
-  "fotografije",
-  async (db) => {
-    const { data, error } = await db
-      .from("site_content")
-      .select("value")
-      .eq("key", GALLERY_KEY)
-      .maybeSingle();
-    if (error) return null;
-    const items: GalleryItem[] | null = data ? parseGallery(data.value) : null;
-    if (!items) return fallback;
-    return items.map((g) => ({ src: imageSrc(g.path), alt: g.alt }));
-  },
-  fallback,
-);
+function loader(id: GalleryId) {
+  const fallback = toPhotos(id, galleries[id].items);
+  return cachedContent<Photo[]>(
+    `galerija-${id}`,
+    "fotografije",
+    async (db) => {
+      const { data, error } = await db
+        .from("site_content")
+        .select("value")
+        .eq("key", galleries[id].key)
+        .maybeSingle();
+      if (error) return null;
+      const items = data ? parseGallery(data.value) : null;
+      return items ? toPhotos(id, items) : fallback;
+    },
+    fallback,
+  );
+}
+
+export const getAboutPhotos = loader("o-meni");
+export const getCompetitorPhotos = loader("natjecatelji");

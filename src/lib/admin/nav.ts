@@ -33,7 +33,7 @@ export const adminNav: AdminNavItem[] = [
     label: "Transformacije",
     icon: "compare",
     ready: true,
-    keywords: "slike prije poslije natjecatelji izjave iskustva",
+    keywords: "slike klijenti izjave iskustva",
   },
   {
     href: "/admin/sponzori",
@@ -47,14 +47,14 @@ export const adminNav: AdminNavItem[] = [
     label: "Tekstovi",
     icon: "text",
     ready: true,
-    keywords: "naslovna o meni pitanja whatsapp shop uvjeti",
+    keywords: "naslovna o meni natjecatelji imena popis pitanja whatsapp shop uvjeti",
   },
   {
     href: "/admin/fotografije",
     label: "Fotografije",
     icon: "images",
     ready: true,
-    keywords: "galerija slike fotografije",
+    keywords: "galerija slike fotografije natjecatelji pozornica o meni",
   },
   {
     href: "/admin/podesavanja",

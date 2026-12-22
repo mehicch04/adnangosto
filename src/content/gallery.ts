@@ -1,19 +1,47 @@
 import { z } from "zod";
 import { gallery } from "@/content/about";
-
-export const GALLERY_KEY = "galerija";
-export const GALLERY_MAX = 16;
+import { competitorPhotos } from "@/content/competitors";
 
 export const galleryItemSchema = z.object({
   path: z.string().trim().min(1).max(200),
-  alt: z.string().trim().min(3, "Opiši fotografiju u par riječi.").max(160),
+  alt: z.string().trim().max(160).default(""),
+  w: z.number().int().positive().max(20000).optional(),
+  h: z.number().int().positive().max(20000).optional(),
 });
-
-export const gallerySchema = z.array(galleryItemSchema).max(GALLERY_MAX);
 
 export type GalleryItem = z.infer<typeof galleryItemSchema>;
 
-export const defaultGallery: GalleryItem[] = gallery.map((g) => ({ path: g.src, alt: g.alt }));
+export type GalleryId = "natjecatelji" | "o-meni";
+
+export const HOME_COMPETITORS = 14;
+
+export const galleries: Record<
+  GalleryId,
+  {
+    key: string;
+    folder: "natjecatelji" | "galerija";
+    max: number;
+    alt: string;
+    items: GalleryItem[];
+  }
+> = {
+  natjecatelji: {
+    key: "natjecatelji",
+    folder: "natjecatelji",
+    max: 300,
+    alt: "Natjecatelj koji se spremao s Adnanom Gostom",
+    items: competitorPhotos,
+  },
+  "o-meni": {
+    key: "galerija",
+    folder: "galerija",
+    max: 10,
+    alt: "Adnan Gosto",
+    items: gallery.map((g) => ({ path: g.src, alt: g.alt, w: g.w, h: g.h })),
+  },
+};
+
+export const gallerySchema = z.array(galleryItemSchema).max(300);
 
 export function parseGallery(raw: unknown): GalleryItem[] | null {
   let data: unknown = raw;

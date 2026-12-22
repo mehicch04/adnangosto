@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { coachingHighlights, coachingTitles, mentors } from "@/content/about";
+import { mentors } from "@/content/about";
+import { getTexts } from "@/lib/content/texts";
 
-export function CoachLegacy() {
+export async function CoachLegacy() {
+  const { athletes } = await getTexts();
   return (
     <section className="px-5 py-24 lg:py-32">
       <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2 lg:gap-20">
@@ -35,16 +37,18 @@ export function CoachLegacy() {
           <h2 className="relative font-display text-5xl leading-[0.9] lg:text-6xl">
             Moji natjecatelji
           </h2>
-          <dl className="relative mt-8 grid grid-cols-4 gap-4 border-y border-brand-black/20 py-6">
-            {coachingHighlights.map((h) => (
-              <div key={h.label}>
-                <dt className="font-display text-4xl leading-none lg:text-5xl">{h.value}</dt>
-                <dd className="mt-1 text-xs font-semibold lg:text-sm">{h.label}</dd>
-              </div>
-            ))}
-          </dl>
+          {athletes.medals && (
+            <p className="relative mt-8 flex items-end gap-4 border-y border-brand-black/20 py-6">
+              <span className="font-display text-8xl leading-[0.8] lg:text-9xl">
+                {athletes.medals}
+              </span>
+              <span className="max-w-[9.5rem] text-lg leading-tight font-semibold">
+                osvojenih zlatnih medalja s natjecateljima
+              </span>
+            </p>
+          )}
           <ul className="relative mt-8 space-y-3">
-            {coachingTitles.map((t) => (
+            {athletes.results.map((t) => (
               <li key={t} className="flex items-center gap-3 font-semibold">
                 <span className="h-0.5 w-6 bg-brand-black" />
                 {t}
@@ -52,10 +56,10 @@ export function CoachLegacy() {
             ))}
           </ul>
           <Link
-            href="/#rezultati"
+            href="/natjecatelji"
             className="relative mt-10 inline-flex min-h-14 items-center rounded-md bg-brand-black px-7 text-lg font-semibold text-white transition-colors hover:text-brand-yellow"
           >
-            Rezultati natjecatelja
+            Pogledaj natjecatelje
           </Link>
         </div>
       </div>

@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Tekstovi" };
 const tabs: { id: TextsSection | "kontakt"; label: string }[] = [
   { id: "hero", label: "Naslovna" },
   { id: "about", label: "O meni" },
+  { id: "athletes", label: "Natjecatelji" },
   { id: "faq", label: "Česta pitanja" },
   { id: "kontakt", label: "Kontakt i shop" },
   { id: "terms", label: "Opći uvjeti" },

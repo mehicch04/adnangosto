@@ -4,16 +4,18 @@ import { getTexts } from "@/lib/content/texts";
 import { careerStats, quote } from "@/content/about";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
-const stats = [
-  { value: "2011", label: "online coaching" },
-  { value: "4×", label: "zaredom apsolutni prvak BiH" },
-  { value: "77+", label: "zlata s natjecateljima" },
-];
-
 export async function About() {
-  const { about } = await getTexts();
+  const { about, athletes } = await getTexts();
+  const stats = [
+    { value: "2011", label: "online coaching" },
+    { value: "4×", label: "zaredom apsolutni prvak BiH" },
+    ...(athletes.medals ? [{ value: athletes.medals, label: "zlata s natjecateljima" }] : []),
+  ];
   return (
-    <section id="o-meni" className="relative scroll-mt-24 overflow-hidden px-5 py-24 lg:py-36">
+    <section
+      id="o-meni"
+      className="relative isolate scroll-mt-24 overflow-hidden px-5 py-24 lg:py-36"
+    >
       <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-24">
         <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
           <div
@@ -23,11 +25,11 @@ export async function About() {
           />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-brand-surface">
             <Image
-              src="/images/om-profil.jpg"
+              src="/images/om-klupa-sm.webp"
               alt="Adnan Gosto"
               fill
               sizes="(min-width: 1024px) 40vw, 90vw"
-              className="object-cover object-[50%_20%] contrast-[1.1] grayscale"
+              className="object-cover object-[50%_30%] contrast-[1.1] grayscale"
             />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 to-transparent" />
             <figcaption className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-4">

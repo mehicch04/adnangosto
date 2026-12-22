@@ -37,6 +37,18 @@ export const careerStats = [
 
 export const resultsByYear: { year: string; highlight?: string; results: Result[] }[] = [
   {
+    year: "2022",
+    highlight: "Open Pro",
+    results: [
+      {
+        place: "Pro",
+        event: "Yamamoto Cup Pro",
+        location: "Padova, Italija",
+        note: "Open Pro debi sa 105 kg",
+      },
+    ],
+  },
+  {
     year: "2021",
     highlight: "IFBB Pro Card",
     results: [
@@ -152,21 +164,9 @@ export const mentors = [
   { name: "Ben Pakulski", origin: "Kanada" },
 ];
 
-export const coachingHighlights = [
-  { value: "77+", label: "zlata" },
-  { value: "56", label: "srebra" },
-  { value: "26", label: "bronci" },
-  { value: "4", label: "Elite Pro karte" },
-];
-
-export const coachingTitles = [
-  "4 pro karte s natjecateljima",
-  "Pobjeda na svjetskom prvenstvu",
-  "Pobjeda na europskom prvenstvu",
-  "Apsolutni pobjednik Arnold Classic Barcelona",
-];
-
 export const gallery = [
+  { src: "/images/om-klupa.webp", alt: "Adnan Gosto na treningu", w: 1335, h: 2000 },
+  { src: "/images/om-sprava.webp", alt: "Adnan Gosto u teretani", w: 2200, h: 1469 },
   {
     src: "/images/om-konstrukcija.jpg",
     alt: "Adnan Gosto pozira na čeličnoj konstrukciji",

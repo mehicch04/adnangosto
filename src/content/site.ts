@@ -5,8 +5,9 @@ export const site = {
   instagramHandle: "@adnan.adoni.gosto",
   whatsapp: null as string | null,
   shop: {
-    url: null as string | null,
-    discount: "10%",
+    name: "LiftLab",
+    url: "https://www.liftlab.ba" as string | null,
+    discount: "",
     code: null as string | null,
   },
 };
@@ -25,15 +26,16 @@ export const hero = {
   word: "ADONI",
   title: "Tvoja forma.",
   titleAccent: "Tvoj tempo.",
+  tagline: "S mojim znanjem do svoje životne forme.",
   subtitle:
-    "Plan treninga i prehrane koji se uklapa u tvoj posao i obveze, bez spartanskog režima. Iza njega stoji trener čiji su natjecatelji osvojili Arnold Classic i četiri pro karte.",
+    "Plan treninga i prehrane potpuno adaptiran tvojim potrebama i mogućnostima da ga ispoštuješ. Bez spartanskih i rigoroznih dijeta, prilagođeno svim tvojim obvezama i uvjetima. Sustav rada koji se razvija kroz više od 15 godina rada s klijentima.",
   primaryCta: { label: "Pogledaj pakete i cijene", href: "#suradnja" },
 };
 
 export const heroProof = [
-  "IFBB Pro Card, Budimpešta 2021.",
-  "Natjecatelji sa zlatom na Arnold Classicu",
-  "15 godina online coachinga",
+  "IFBB Pro Bodybuilder",
+  "Online coaching od 2011.",
+  "Edukacija za trenere i rekreativce",
 ];
 
 export const heroPaths = [
@@ -41,13 +43,6 @@ export const heroPaths = [
   { id: "bina", label: "Spremam natjecanje" },
   { id: "znanje", label: "Trener sam" },
 ] as const;
-
-export const stats = [
-  { value: "15", label: "godina online coachinga" },
-  { value: "77+", label: "zlata koja su osvojili moji natjecatelji" },
-  { value: "4", label: "pro karte s natjecateljima" },
-  { value: "Pro", label: "IFBB Pro Card, Fit Parade Budimpešta 2021." },
-];
 
 export const marquee = [
   "Arnold Classic Barcelona",
@@ -79,79 +74,22 @@ export const process = [
   },
 ];
 
-export const coachingAchievements = [
-  "4 pro karte s natjecateljima",
-  "Pobjeda na svjetskom prvenstvu",
-  "Pobjeda na europskom prvenstvu",
-  "Arnold Classic, apsolutna pobjeda",
-];
-
-export const coachingTotals = [
-  { value: "77+", label: "zlata" },
-  { value: "56", label: "srebra" },
-  { value: "26", label: "bronci" },
-  { value: "4", label: "Elite Pro karte" },
-];
-
-export const clientResults: {
-  name: string;
-  image: string | null;
-  title: string;
-  results: string[];
-}[] = [
-  {
-    name: "Andrej Mandić",
-    image: "/images/takmicari/t1.jpg",
-    title: "IFBB Elite Pro",
-    results: [
-      "Arnold Classic Barcelona 2019, 1. mjesto i apsolutni pobjednik",
-      "IFBB Svjetsko prvenstvo 2020, 1. mjesto preko 100 kg",
-    ],
-  },
-  {
-    name: "Vladica Jovanović",
-    image: "/images/takmicari/t2.jpg",
-    title: "IFBB Elite Pro",
-    results: ["Diamond Cup Malta 2017, 1. mjesto", "Amateur Olympia Spain 2017, 3. mjesto"],
-  },
-  {
-    name: "Mirnes Husanović",
-    image: "/images/takmicari/t4.jpg",
-    title: "IFBB Pro",
-    results: ["Juniorski apsolutni prvak BiH 2013", "Višestruki državni prvak do 80 kg"],
-  },
-  {
-    name: "Meldin Zimić",
-    image: "/images/takmicari/t5.jpg",
-    title: "Classic bodybuilding",
-    results: ["Sarajevo Open 2017, apsolutni pobjednik", "Državni prvak BiH 2017"],
-  },
-  {
-    name: "Jasmin Hodžić",
-    image: null,
-    title: "Bodybuilding do 100 kg",
-    results: ["Balkansko prvenstvo 2017, 1. mjesto"],
-  },
-];
-
-export type TransformationCategory = "rekreativci" | "takmicari";
-
-export type TransformationPhoto = {
-  src: string;
-  alt: string;
-  category: TransformationCategory;
+export const athletes = {
+  medals: "100+",
+  results: [
+    "4 osvojene pro karte",
+    "Svjetska zlata",
+    "Europska zlata",
+    "Apsolutna pobjeda na Arnold Classicu",
+  ],
+  names: [
+    "Andrej Mandić",
+    "Vladica Jovanović",
+    "Mirnes Husanović",
+    "Meldin Zimić",
+    "Jasmin Hodžić",
+  ],
 };
-
-export const transformationCategories: { id: TransformationCategory; label: string }[] = [
-  { id: "rekreativci", label: "Rekreativci" },
-  { id: "takmicari", label: "Natjecatelji" },
-];
-
-export const transformationPhotos: TransformationPhoto[] = Array.from({ length: 11 }, (_, i) => ({
-  src: `/images/transformacije/tr-${String(i + 1).padStart(2, "0")}.jpg`,
-  alt: `Transformacija klijenta ${i + 1}: fotografija prije i poslije suradnje`,
-  category: "rekreativci",
-}));
 
 export const about = {
   title: "Iskustvo s pozornice, ne iz knjige",
@@ -216,5 +154,5 @@ export const instagramFallback = [
   { src: "/images/om-narandzasta.jpg", alt: "Fotografija ispred narančastog zida" },
   { src: "/images/om-portret.jpg", alt: "Prednja poza" },
   { src: "/images/om-ledja-krov.jpg", alt: "Poza leđa na krovu" },
-  { src: "/images/om-majica.jpg", alt: "U teretani" },
+  { src: "/images/om-klupa-sm.webp", alt: "U teretani" },
 ];

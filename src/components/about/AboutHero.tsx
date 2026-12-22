@@ -30,7 +30,7 @@ export function AboutHero() {
           </dl>
         </div>
 
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-md lg:aspect-auto lg:h-full lg:max-w-none">
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-md lg:mr-[min(-1.25rem,calc((100vw-80rem)/-2-1.25rem))] lg:ml-0 lg:aspect-auto lg:h-full lg:w-auto lg:max-w-none">
           <div
             aria-hidden="true"
             className="absolute inset-0 -translate-x-6 bg-brand-yellow"
@@ -41,12 +41,12 @@ export function AboutHero() {
             style={{ clipPath: "polygon(22% 0, 100% 0, 100% 100%, 0 100%)" }}
           >
             <Image
-              src="/images/om-majica.jpg"
+              src="/images/om-adnan.webp"
               alt="Adnan Gosto u teretani"
               fill
               priority
               sizes="(min-width: 1024px) 45vw, 90vw"
-              className="object-cover object-top"
+              className="object-cover object-[50%_35%]"
             />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-black to-transparent" />
           </div>

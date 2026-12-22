@@ -6,11 +6,12 @@ import { TEXTS_KEY, mergeTexts, textsSchema, type TextsSection } from "@/content
 import { requireAdmin } from "@/lib/admin/auth";
 import { refreshContent } from "@/lib/content/store";
 
-const sections = ["hero", "about", "faq", "contact", "shop", "terms"] as const;
+const sections = ["hero", "about", "athletes", "faq", "contact", "shop", "terms"] as const;
 
 const messages: Record<TextsSection, string> = {
   hero: "Naslovna je sačuvana i već je na sajtu.",
   about: "Tekst O meni je sačuvan.",
+  athletes: "Natjecatelji su sačuvani i već su na sajtu.",
   faq: "Česta pitanja su sačuvana.",
   contact: "Kontakt je sačuvan.",
   shop: "Web shop je sačuvan.",

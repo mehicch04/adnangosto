@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 import { Transformations } from "@/components/sections/Transformations";
-import { ClientResults } from "@/components/sections/ClientResults";
+import { Competitors } from "@/components/sections/Competitors";
 import { StickyCta } from "@/components/packages/StickyCta";
 import { ChatButton } from "@/components/sections/ChatButton";
 import { contactLink } from "@/lib/contact";
@@ -332,7 +332,7 @@ export default async function PackagePage({ params }: Props) {
         </section>
 
         {pkg.slug === "natjecateljske-pripreme" ? (
-          <ClientResults />
+          <Competitors ctaHref={apply} />
         ) : (
           <Transformations ctaHref={apply} ctaLabel="Prijavi se" />
         )}

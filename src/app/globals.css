@@ -320,3 +320,75 @@ body {
     cursor: pointer;
   }
 }
+
+.wall {
+  --gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+.wall > li {
+  flex: none;
+  width: calc((100% - var(--mg) * var(--gap)) * var(--ms) - 0.05px);
+}
+@media (min-width: 640px) {
+  .wall {
+    --gap: 7px;
+  }
+  .wall > li {
+    width: calc((100% - var(--tg) * var(--gap)) * var(--ts) - 0.05px);
+  }
+}
+@media (min-width: 1024px) {
+  .wall {
+    --gap: 8px;
+  }
+  .wall > li {
+    width: calc((100% - var(--dg) * var(--gap)) * var(--ds) - 0.05px);
+  }
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overscroll-behavior: contain;
+}
+.viewer::backdrop {
+  background: #050505;
+}
+.viewer-photo {
+  --fit: calc(100dvh - 104px);
+  width: min(100vw - 24px, var(--w), calc(var(--fit) * var(--r)));
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  view-transition-name: foto;
+}
+::view-transition-group(foto) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.15, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
+.slider {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.slider[data-drag] {
+  cursor: grabbing;
+}
+.slider[data-drag] button {
+  pointer-events: none;
+}

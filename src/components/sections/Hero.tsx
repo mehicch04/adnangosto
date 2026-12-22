@@ -1,4 +1,3 @@
-import { getImageProps } from "next/image";
 import { preload } from "react-dom";
 import type { CSSProperties } from "react";
 import { hero } from "@/content/site";
@@ -9,60 +8,19 @@ import { HeroPaths } from "@/components/sections/HeroPaths";
 import { HeroDepth } from "@/components/sections/HeroDepth";
 
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
-const sizes = { desktop: "140vw", mobile: "175vw" };
 const fit = "absolute inset-0 h-full w-full object-cover object-[50%_10%] lg:object-[58%_22%]";
 
-function layer(wide: string, tall: string, alt: string, quality: number, lead: boolean) {
-  const common = {
-    alt,
-    quality,
-    loading: "eager" as const,
-    fetchPriority: lead ? ("high" as const) : ("auto" as const),
-  };
-  const {
-    props: { srcSet: desktop, src: desktopSrc },
-  } = getImageProps({ ...common, src: wide, width: 3840, height: 2160, sizes: sizes.desktop });
-  const {
-    props: { srcSet: mobile, ...rest },
-  } = getImageProps({ ...common, src: tall, width: 1680, height: 2400, sizes: sizes.mobile });
-  if (lead) {
-    const options = { as: "image" as const, fetchPriority: "high" as const };
-    preload(desktopSrc, {
-      ...options,
-      imageSrcSet: desktop,
-      imageSizes: sizes.desktop,
-      media: "(min-width: 1024px)",
-    });
-    preload(rest.src, {
-      ...options,
-      imageSrcSet: mobile,
-      imageSizes: sizes.mobile,
-      media: "(max-width: 1023.98px)",
-    });
-  }
-  return { desktop, mobile, rest };
-}
+const layers = {
+  photo: { wide: "/images/hero-adnan-wide.webp", tall: "/images/hero-adnan-tall.webp" },
+  front: { wide: "/images/hero-adnan-wide-cut.webp", tall: "/images/hero-adnan-cut.webp" },
+};
 
 export async function Hero() {
-  const photo = layer(
-    "/images/hero-adnan-wide.webp",
-    "/images/hero-adnan-tall.webp",
-    "Adnan Gosto u teretani",
-    90,
-    true,
-  );
-  const front = {
-    desktop: "/images/hero-adnan-wide-cut.webp",
-    mobile: "/images/hero-adnan-cut.webp",
-    rest: {
-      src: "/images/hero-adnan-cut.webp",
-      width: 1680,
-      height: 2400,
-      decoding: "async" as const,
-    },
-  };
-  preload(front.desktop, { as: "image", fetchPriority: "high", media: "(min-width: 1024px)" });
-  preload(front.mobile, { as: "image", fetchPriority: "high", media: "(max-width: 1023.98px)" });
+  for (const l of [layers.photo, layers.front]) {
+    const options = { as: "image", fetchPriority: "high" } as const;
+    preload(l.wide, { ...options, media: "(min-width: 1024px)" });
+    preload(l.tall, { ...options, media: "(max-width: 1023.98px)" });
+  }
   const [{ hero: t }, chat] = await Promise.all([getTexts(), contactLink()]);
   const wa = chat.kind === "whatsapp";
 
@@ -72,12 +30,19 @@ export async function Hero() {
       <noscript>
         <style>{"#hero .hero-anim{animation-play-state:running!important}"}</style>
       </noscript>
-      <div className="absolute inset-0 -z-10 overflow-hidden">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[100svh] overflow-hidden lg:h-full">
         <div className="hero-zoom hero-anim absolute inset-0">
           <picture>
-            <source media="(min-width: 1024px)" srcSet={photo.desktop} sizes={sizes.desktop} />
-            <source srcSet={photo.mobile} sizes={sizes.mobile} />
-            <img {...photo.rest} alt="Adnan Gosto u teretani" data-hero-img className={fit} />
+            <source media="(min-width: 1024px)" srcSet={layers.photo.wide} />
+            <img
+              src={layers.photo.tall}
+              alt="Adnan Gosto u teretani"
+              width={1680}
+              height={2400}
+              fetchPriority="high"
+              data-hero-img
+              className={fit}
+            />
           </picture>
           <div
             aria-hidden="true"
@@ -92,9 +57,17 @@ export async function Hero() {
             </p>
           </div>
           <picture>
-            <source media="(min-width: 1024px)" srcSet={front.desktop} sizes={sizes.desktop} />
-            <source srcSet={front.mobile} sizes={sizes.mobile} />
-            <img {...front.rest} alt="" aria-hidden="true" data-hero-img className={fit} />
+            <source media="(min-width: 1024px)" srcSet={layers.front.wide} />
+            <img
+              src={layers.front.tall}
+              alt=""
+              aria-hidden="true"
+              width={1680}
+              height={2400}
+              decoding="async"
+              data-hero-img
+              className={fit}
+            />
           </picture>
         </div>
         <div className="absolute inset-0 hidden bg-gradient-to-r from-brand-black/80 to-transparent to-28% lg:block" />
@@ -104,9 +77,9 @@ export async function Hero() {
       </div>
 
       <div className="relative mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col justify-end px-5 pt-[50svh] pb-10 lg:pt-28 lg:pb-12">
-        <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
           <div className="max-w-xl">
-            <h1 className="font-display text-[clamp(3.5rem,11vw,6.5rem)] leading-[0.86]">
+            <h1 className="font-display text-[clamp(3.25rem,min(11vw,12.5svh),6.5rem)] leading-[0.86]">
               <span className="block overflow-hidden pb-[0.04em]">
                 <span className="hero-line hero-anim block" style={delay(0.55)}>
                   {t.title}
@@ -118,8 +91,16 @@ export async function Hero() {
                 </span>
               </span>
             </h1>
+            {t.tagline && (
+              <p
+                className="fade-up hero-anim mt-3 max-w-[24rem] font-display text-[clamp(1.75rem,2.8vw,2.5rem)] leading-[0.95] text-balance text-brand-yellow"
+                style={delay(0.75)}
+              >
+                {t.tagline}
+              </p>
+            )}
             <p
-              className="fade-up hero-anim mt-5 max-w-md text-[17px] text-white/75"
+              className="fade-up hero-anim mt-4 max-w-lg text-[17px] leading-[1.55] text-white/80"
               style={delay(0.8)}
             >
               {t.subtitle}
@@ -154,7 +135,7 @@ export async function Hero() {
             </div>
           </div>
           <ul
-            className="fade-up hero-anim hidden w-72 divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/60 px-4 lg:block"
+            className="fade-up hero-anim divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/60 px-4 lg:w-80"
             style={delay(1.1)}
           >
             {t.proof.map((p) => (

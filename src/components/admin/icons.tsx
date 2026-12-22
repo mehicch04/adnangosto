@@ -206,6 +206,12 @@ export const ArrowUpIcon = (p: P) => (
   </Base>
 );
 
+export const ArrowTopIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M5 4h14M12 20V9M7 14l5-5 5 5" />
+  </Base>
+);
+
 export const ArrowDownIcon = (p: P) => (
   <Base {...p}>
     <path d="M12 5v14M6 13l6 6 6-6" />

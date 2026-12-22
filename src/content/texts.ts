@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { about, faq, hero, heroProof, site } from "@/content/site";
+import { about, athletes, faq, hero, heroProof, site } from "@/content/site";
 
 export const TEXTS_KEY = "tekstovi";
 
@@ -8,12 +8,19 @@ const line = (max: number) => z.string().trim().max(max, `Najviše ${max} znakov
 export const heroTextSchema = z.object({
   title: line(40).min(2, "Upiši naslov."),
   titleAccent: line(40),
+  tagline: line(80),
   subtitle: line(320).min(10, "Podnaslov je prekratak."),
   proof: z.array(line(70).min(2, "Prazna činjenica.")).min(1).max(3),
 });
 
 export const aboutTextSchema = z.object({
   text: line(600).min(10, "Tekst je prekratak."),
+});
+
+export const athletesTextSchema = z.object({
+  medals: line(12),
+  results: z.array(line(60).min(2, "Prazan rezultat.")).max(6, "Najviše 6 rezultata."),
+  names: z.array(line(80).min(2, "Prazno ime.")).max(500, "Najviše 500 imena."),
 });
 
 export const faqTextSchema = z
@@ -42,6 +49,7 @@ export const termsTextSchema = z.object({
 export const textsSchema = z.object({
   hero: heroTextSchema,
   about: aboutTextSchema,
+  athletes: athletesTextSchema,
   faq: faqTextSchema,
   contact: contactTextSchema,
   shop: shopTextSchema,
@@ -55,10 +63,16 @@ export const defaultTexts: SiteTexts = {
   hero: {
     title: hero.title,
     titleAccent: hero.titleAccent,
+    tagline: hero.tagline,
     subtitle: hero.subtitle,
     proof: [...heroProof],
   },
   about: { text: about.paragraphs[0] },
+  athletes: {
+    medals: athletes.medals,
+    results: [...athletes.results],
+    names: [...athletes.names],
+  },
   faq: faq.map((f) => ({ q: f.q, a: f.a })),
   contact: { whatsapp: site.whatsapp ?? "" },
   shop: { url: site.shop.url ?? "", code: site.shop.code ?? "", discount: site.shop.discount },
@@ -82,6 +96,7 @@ export function mergeTexts(raw: unknown): SiteTexts {
   return {
     hero: pick("hero"),
     about: pick("about"),
+    athletes: pick("athletes"),
     faq: pick("faq"),
     contact: pick("contact"),
     shop: pick("shop"),

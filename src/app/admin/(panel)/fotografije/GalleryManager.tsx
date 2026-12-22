@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import {
   ArrowDownIcon,
+  ArrowTopIcon,
   ArrowUpIcon,
   ExternalIcon,
   TrashIcon,
@@ -10,17 +11,19 @@ import {
 } from "@/components/admin/icons";
 import { useToast } from "@/components/admin/Toaster";
 import { Badge, Button, Spinner, inputClass } from "@/components/admin/ui";
-import { GALLERY_MAX } from "@/content/gallery";
-import { uploadImage } from "@/lib/admin/upload";
-import { imageSrc } from "@/lib/media";
+import { HOME_COMPETITORS, galleries, type GalleryId, type GalleryItem } from "@/content/gallery";
+import { uploadPhoto } from "@/lib/admin/upload";
+import { imageSrc, smallSrc } from "@/lib/media";
 import { saveGallery } from "./actions";
 
-type Item = { path: string; alt: string; src: string };
+type Item = GalleryItem & { src: string };
 
 const iconBtn =
   "grid size-9 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-25";
 
-export function GalleryManager({ initial }: { initial: Item[] }) {
+export function GalleryManager({ id, initial }: { id: GalleryId; initial: Item[] }) {
+  const { folder, max } = galleries[id];
+  const stage = id === "natjecatelji";
   const toast = useToast();
   const inputId = useId();
   const [saved, setSaved] = useState(initial);
@@ -28,18 +31,18 @@ export function GalleryManager({ initial }: { initial: Item[] }) {
   const [uploading, setUploading] = useState(0);
   const [saving, startSaving] = useTransition();
   const dirty = JSON.stringify(items) !== JSON.stringify(saved);
-  const missingAlt = items.some((g) => g.alt.trim().length < 3);
 
   const add = async (files: FileList | null) => {
     if (!files?.length) return;
-    const room = GALLERY_MAX - items.length;
+    const room = max - items.length;
     const list = Array.from(files).slice(0, room);
-    if (files.length > room) toast(`Galerija prima najviše ${GALLERY_MAX} fotografija.`, "error");
+    if (files.length > room) toast(`Galerija prima najviše ${max} fotografija.`, "error");
     setUploading(list.length);
     for (const f of list) {
       try {
-        const path = await uploadImage(f, "galerija", { maxSide: 2000 });
-        setItems((all) => [...all, { path, alt: "", src: imageSrc(path) }]);
+        const photo = await uploadPhoto(f, folder);
+        const item = { ...photo, alt: "", src: smallSrc(imageSrc(photo.path)) };
+        setItems((all) => (stage ? [item, ...all] : [...all, item]));
       } catch (e) {
         toast(e instanceof Error ? e.message : "Fotografija nije poslana.", "error");
       } finally {
@@ -54,9 +57,14 @@ export function GalleryManager({ initial }: { initial: Item[] }) {
     setItems(next);
   };
 
+  const first = (i: number) => setItems((all) => [all[i], ...all.filter((_, j) => j !== i)]);
+
   const save = () =>
     startSaving(async () => {
-      const res = await saveGallery(items.map(({ path, alt }) => ({ path, alt: alt.trim() })));
+      const res = await saveGallery(
+        id,
+        items.map(({ path, alt, w, h }) => ({ path, alt: alt.trim(), w, h })),
+      );
       toast(res.message, res.ok ? "success" : "error");
       if (res.ok) setSaved(items);
     });
@@ -65,12 +73,14 @@ export function GalleryManager({ initial }: { initial: Item[] }) {
     <>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[13px] text-white/45">
-          {items.length} od najviše {GALLERY_MAX}. Uz svaku upiši kratak opis, on pomaže Googleu i
-          slabovidnima.
+          {items.length} od najviše {max}.{" "}
+          {stage
+            ? "Nove fotografije idu na početak. Možeš ih odabrati više odjednom."
+            : "Opis nije obavezan, ali pomaže Googleu."}
         </p>
         <div className="flex items-center gap-2">
           <a
-            href="/o-meni"
+            href={stage ? "/natjecatelji" : "/o-meni"}
             target="_blank"
             rel="noopener"
             className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white/60 hover:text-white"
@@ -79,7 +89,7 @@ export function GalleryManager({ initial }: { initial: Item[] }) {
           </a>
           <label
             htmlFor={inputId}
-            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white transition-colors hover:border-white/25 hover:bg-white/[0.08] ${items.length >= GALLERY_MAX ? "pointer-events-none opacity-50" : ""}`}
+            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white transition-colors hover:border-white/25 hover:bg-white/[0.08] ${items.length >= max ? "pointer-events-none opacity-50" : ""}`}
           >
             {uploading ? <Spinner /> : <UploadIcon className="size-[18px]" />}
             {uploading ? `Šaljem ${uploading}` : "Dodaj fotografije"}
@@ -109,30 +119,42 @@ export function GalleryManager({ initial }: { initial: Item[] }) {
               <img
                 src={g.src}
                 alt=""
+                loading="lazy"
                 className="absolute inset-0 size-full object-cover object-top"
               />
-              {i === 0 && (
+              {stage && i < HOME_COMPETITORS && (
                 <Badge className="absolute top-2 left-2 bg-brand-yellow text-brand-black">
-                  Velika
+                  Početna
                 </Badge>
               )}
             </div>
-            <div className="p-2.5">
-              <input
-                aria-label={`Opis fotografije ${i + 1}`}
-                className={`${inputClass} h-10 text-sm`}
-                value={g.alt}
-                maxLength={160}
-                placeholder="Opis, npr. Poza na pozornici"
-                aria-invalid={g.alt.trim().length < 3 || undefined}
-                onChange={(e) =>
-                  setItems((all) =>
-                    all.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)),
-                  )
-                }
-              />
-            </div>
+            {!stage && (
+              <div className="p-2.5">
+                <input
+                  aria-label={`Opis fotografije ${i + 1}`}
+                  className={`${inputClass} h-10 text-sm`}
+                  value={g.alt}
+                  maxLength={160}
+                  placeholder="Opis, npr. Trening u teretani"
+                  onChange={(e) =>
+                    setItems((all) =>
+                      all.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)),
+                    )
+                  }
+                />
+              </div>
+            )}
             <div className="flex items-center gap-0.5 border-t border-white/[0.06] px-1.5 py-1.5">
+              <button
+                type="button"
+                className={iconBtn}
+                aria-label="Stavi na prvo mjesto"
+                title="Stavi na prvo mjesto"
+                disabled={i === 0}
+                onClick={() => first(i)}
+              >
+                <ArrowTopIcon className="size-4" />
+              </button>
               <button
                 type="button"
                 className={iconBtn}
@@ -170,20 +192,12 @@ export function GalleryManager({ initial }: { initial: Item[] }) {
           dirty ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
         }`}
       >
-        <span className="text-[13px] text-white/70">
-          {missingAlt ? "Upiši opis uz svaku fotografiju." : "Imaš nesačuvane izmjene."}
-        </span>
+        <span className="text-[13px] text-white/70">Imaš nesačuvane izmjene.</span>
         <div className="flex gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={() => setItems(saved)}>
             Poništi
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            loading={saving}
-            disabled={missingAlt || uploading > 0}
-            onClick={save}
-          >
+          <Button type="button" size="sm" loading={saving} disabled={uploading > 0} onClick={save}>
             Sačuvaj galeriju
           </Button>
         </div>
