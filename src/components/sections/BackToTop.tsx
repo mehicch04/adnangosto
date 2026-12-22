@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUpIcon } from "@/components/ui/icons";
+import { useOverPackages } from "@/components/sections/useOverPackages";
 
 export function BackToTop() {
-  const [show, setShow] = useState(false);
+  const [past, setPast] = useState(false);
+  const show = !useOverPackages() && past;
 
   useEffect(() => {
     const sentinel = document.querySelector("main > section");
     if (!sentinel) return;
     const io = new IntersectionObserver(([e]) => {
       const next = !e.isIntersecting && e.boundingClientRect.top < 0;
-      setShow((prev) => (prev === next ? prev : next));
+      setPast((prev) => (prev === next ? prev : next));
     });
     io.observe(sentinel);
     return () => io.disconnect();

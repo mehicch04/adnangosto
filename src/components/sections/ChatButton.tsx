@@ -2,21 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { useOverPackages } from "@/components/sections/useOverPackages";
 import type { ContactLink } from "@/lib/contact";
 
 export function ChatButton({ link }: { link: ContactLink }) {
-  const [show, setShow] = useState(false);
+  const [past, setPast] = useState(false);
+  const show = !useOverPackages() && past;
 
   useEffect(() => {
     const first = document.querySelector("main > section");
     if (!first) {
-      const t = window.setTimeout(() => setShow(true), 0);
+      const t = window.setTimeout(() => setPast(true), 0);
       return () => window.clearTimeout(t);
     }
     const io = new IntersectionObserver(
       ([e]) => {
         const next = e.intersectionRatio < 0.6 || e.boundingClientRect.top < 0;
-        setShow((prev) => (prev === next ? prev : next));
+        setPast((prev) => (prev === next ? prev : next));
       },
       { threshold: [0, 0.6, 1] },
     );
