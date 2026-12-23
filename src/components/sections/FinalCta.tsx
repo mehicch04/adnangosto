@@ -11,16 +11,16 @@ export async function FinalCta() {
   return (
     <section
       id="kontakt"
-      className="relative mt-32 scroll-mt-24 overflow-x-clip bg-brand-yellow px-5 text-brand-black lg:mt-48"
+      className="relative mt-32 scroll-mt-24 overflow-x-clip bg-brand-yellow px-5 text-brand-black lg:mt-24"
     >
       <div className="mx-auto grid max-w-7xl lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative z-10 order-2 py-14 lg:order-1 lg:py-24">
-          <h2 className="font-display text-7xl leading-[0.84] sm:text-8xl lg:text-[9rem]">
+          <h2 className="font-display text-7xl leading-[0.84] sm:text-8xl lg:text-[clamp(6.5rem,10vw,9rem)]">
             Spreman za
             <br />
             prvi korak?
           </h2>
-          <p className="mt-6 max-w-md text-lg font-medium text-brand-black/75">
+          <p className="mt-6 max-w-md text-lg font-medium text-brand-black/75 lg:max-w-sm xl:max-w-md">
             Odaberi paket, ispuni upitnik i javljam ti se na mail s dogovorom oko početka.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
@@ -59,15 +59,17 @@ export async function FinalCta() {
             className="absolute inset-y-0 right-[18%] w-24 bg-brand-black lg:-top-48"
             style={{ clipPath: "polygon(70% 0, 100% 0, 30% 100%, 0 100%)" }}
           />
-          <Image
-            src="/images/cta-adnan-cut.webp"
-            alt="Adnan Gosto"
-            width={1400}
-            height={1269}
-            quality={90}
-            sizes="(min-width: 1024px) 60vw, 125vw"
-            className="absolute bottom-0 left-1/2 h-auto w-[125%] max-w-none -translate-x-[46%] [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)] lg:-right-[18%] lg:left-auto lg:h-[122%] lg:w-auto lg:translate-x-0 lg:[mask-image:none]"
-          />
+          <div className="absolute -inset-x-5 bottom-0 [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] lg:contents">
+            <Image
+              src="/images/cta-adnan-cut.webp"
+              alt="Adnan Gosto"
+              width={1400}
+              height={1269}
+              quality={90}
+              sizes="(min-width: 1024px) 60vw, 125vw"
+              className="relative left-1/2 h-auto w-[112%] max-w-[29.5rem] -translate-x-[46%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)] lg:absolute lg:-right-[34%] lg:bottom-0 lg:left-auto lg:h-[114%] lg:w-auto lg:max-w-none lg:translate-x-0 xl:-right-[18%] xl:h-[122%]"
+            />
+          </div>
         </div>
       </div>
     </section>

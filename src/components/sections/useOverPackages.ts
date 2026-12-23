@@ -5,12 +5,18 @@ import { useEffect, useState } from "react";
 export function useOverPackages() {
   const [over, setOver] = useState(false);
   useEffect(() => {
-    const el = document.getElementById("suradnja");
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOver(e.isIntersecting), {
-      rootMargin: "-74% 0px 0px 0px",
-    });
-    io.observe(el);
+    const inside = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) inside.add(e.target);
+          else inside.delete(e.target);
+        }
+        setOver(inside.size > 0);
+      },
+      { rootMargin: "-74% 0px 0px 0px" },
+    );
+    document.querySelectorAll("#suradnja, #liftlab").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
   return over;

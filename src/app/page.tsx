@@ -64,14 +64,14 @@ export default async function HomePage() {
       <main id="sadrzaj">
         <Hero />
         <Transformations />
-        <Process />
         <Packages />
         <Testimonials items={testimonials} />
-        <Competitors />
-        <About />
-        <Sponsors />
-        <ShopPromo />
+        <Process />
         <Faq />
+        <About />
+        <ShopPromo />
+        <Competitors />
+        <Sponsors />
         <FinalCta />
         <InstagramFeed />
       </main>
