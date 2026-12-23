@@ -400,18 +400,44 @@ body {
 .panels > ul {
   --gap: 8px;
   --pad: 18px;
+  --edge: 6px;
   --open: 100cqw;
   --unit: 100cqw;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
+  --shut: 128px;
+  --step-y: 136px;
+  --tall: clamp(610px, 940px - 72vw, 720px);
+  position: relative;
+  height: calc(var(--tall) + (var(--n) - 1) * var(--step-y));
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 6px;
 }
 .panel {
-  position: relative;
-  flex: none;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 128px;
-  transition: height 0.65s var(--ease);
+  height: var(--tall);
+  transform: translate3d(
+    0,
+    calc(var(--i) * var(--step-y) + var(--after) * (var(--tall) - var(--shut))),
+    0
+  );
+  transition: transform 0.62s var(--ease);
+  will-change: transform;
+}
+.panel + .panel::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * (var(--gap) + var(--edge))) 0 auto;
+  height: calc(var(--gap) + 2 * var(--edge));
+  background:
+    linear-gradient(var(--color-brand-black) 0 0) bottom / 100% calc(var(--gap) + var(--edge))
+      no-repeat,
+    radial-gradient(circle at 100% 0, transparent 5.5px, var(--color-brand-black) 6px) 0 0 /
+      var(--edge) var(--edge) no-repeat,
+    radial-gradient(circle at 0 0, transparent 5.5px, var(--color-brand-black) 6px) 100% 0 /
+      var(--edge) var(--edge) no-repeat;
 }
 .panel-box {
   position: absolute;
@@ -420,16 +446,15 @@ body {
   border-radius: 6px;
   background: var(--color-brand-surface);
 }
-.panel[data-open] {
-  height: clamp(610px, 940px - 72vw, 720px);
-}
 .panel-hit {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: var(--shut);
   z-index: 10;
   outline-offset: -6px;
 }
 .panel[data-open] .panel-hit {
+  height: 100%;
   cursor: default;
 }
 .panel-badge {
@@ -449,13 +474,14 @@ body {
 }
 .panel[data-open] .panel-badge {
   opacity: 1;
+  transition-delay: 0.16s;
 }
 .panel-photo {
   position: absolute;
   inset: 0 0 auto;
   height: clamp(410px, 112vw, 520px);
   transform: translate3d(0, -90px, 0);
-  transition: transform 0.65s var(--ease);
+  transition: transform 0.62s var(--ease);
 }
 .panel[data-open] .panel-photo {
   transform: none;
@@ -482,18 +508,20 @@ body {
 }
 .panel-shade-open {
   background: linear-gradient(0deg, #0a0a0a 38%, rgb(10 10 10 / 0.84) 54%, rgb(10 10 10 / 0) 78%);
-  opacity: 0;
 }
 .panel[data-open] .panel-shade {
   opacity: 0;
 }
+.panel .panel-shade-open,
 .panel[data-open] .panel-shade-open {
   opacity: 1;
+  transition: none;
 }
 .panel-shut {
   position: absolute;
-  inset: auto 0 0;
+  inset: 0 0 auto;
   display: flex;
+  height: var(--shut);
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
@@ -587,35 +615,22 @@ body {
     --grow: 2.75;
     --unit: calc((100cqw - (var(--n) - 1) * var(--gap)) / (var(--n) - 1 + var(--grow)));
     --open: calc(var(--unit) * var(--grow));
-    position: relative;
-    display: block;
     height: clamp(580px, 76svh, 740px);
-    overflow: hidden;
-    border-radius: 6px;
-  }
-  .panel,
-  .panel[data-open] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--open);
-    height: 100%;
   }
   .panel {
+    width: var(--open);
+    height: 100%;
     transform: translate3d(
       calc(var(--i) * (var(--unit) + var(--gap)) + var(--after) * (var(--open) - var(--unit))),
       0,
       0
     );
-    transition: transform 0.7s var(--ease);
-    will-change: transform;
+    transition-duration: 0.7s;
   }
   .panel + .panel::before {
-    --edge: 6px;
-    content: "";
-    position: absolute;
     inset: 0 auto 0 calc(-1 * (var(--gap) + var(--edge)));
     width: calc(var(--gap) + 2 * var(--edge));
+    height: auto;
     background:
       linear-gradient(var(--color-brand-black) 0 0) right / calc(var(--gap) + var(--edge)) 100%
         no-repeat,
@@ -628,8 +643,9 @@ body {
     opacity: 1;
   }
   .panel-hit {
-    right: auto;
+    inset: 0 auto 0 0;
     width: var(--unit);
+    height: auto;
   }
   .panel[data-open] .panel-hit {
     width: 100%;
@@ -649,10 +665,18 @@ body {
   .panel-shade-open {
     background: linear-gradient(0deg, #0a0a0a 22%, rgb(10 10 10 / 0.86) 43%, rgb(10 10 10 / 0) 72%);
   }
+  .panel .panel-shade-open {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .panel[data-open] .panel-shade-open {
+    opacity: 1;
+  }
   .panel-shut {
-    right: auto;
+    inset: auto auto 0 0;
     display: block;
     width: var(--unit);
+    height: auto;
   }
   .panel-name {
     font-size: min(38px, calc((var(--unit) - 2 * var(--pad)) / 5.25));

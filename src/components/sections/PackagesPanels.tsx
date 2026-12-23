@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { GOAL_EVENT } from "@/components/sections/HeroPaths";
 import { ArrowRightIcon, TickIcon } from "@/components/ui/icons";
 import { PRICE_ANCHOR_LABEL, type PackageCompare, type PackageSlug } from "@/content/packages";
@@ -73,14 +74,19 @@ const sources = (src: string, width: number) =>
   `${src.replace(".webp", "-sm.webp")} 800w, ${src} ${width}w`;
 
 const HOVER_DELAY = 70;
-const GLIDE = 650;
+const MOVE = 620;
+const EASE = "cubic-bezier(0.22, 0.8, 0.2, 1)";
 const HEADER = 84;
+const EDGE = 12;
+const WIDE = "(min-width: 1024px)";
+const CALM = "(prefers-reduced-motion: reduce)";
 
 export function PackagesPanels({ packages }: { packages: PackageCard[] }) {
   const [open, setOpen] = useState(0);
   const list = useRef<HTMLUListElement>(null);
   const intent = useRef<{ index: number; timer: number } | null>(null);
-  const glide = useRef(0);
+  const moves = useRef<Animation[]>([]);
+  const frame = useRef(0);
 
   const forget = useCallback(() => {
     if (intent.current) window.clearTimeout(intent.current.timer);
@@ -98,19 +104,31 @@ export function PackagesPanels({ packages }: { packages: PackageCard[] }) {
   }, [packages]);
 
   useEffect(() => {
-    const stop = () => cancelAnimationFrame(glide.current);
-    window.addEventListener("touchstart", stop, { passive: true });
-    window.addEventListener("wheel", stop, { passive: true });
+    const el = list.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        el.querySelectorAll("img").forEach((img) => {
+          img.loading = "eager";
+          img.decode().catch(() => undefined);
+        });
+      },
+      { rootMargin: "900px 0px" },
+    );
+    io.observe(el);
     return () => {
-      stop();
+      io.disconnect();
       forget();
-      window.removeEventListener("touchstart", stop);
-      window.removeEventListener("wheel", stop);
+      cancelAnimationFrame(frame.current);
+      moves.current.forEach((m) => m.cancel());
     };
   }, [forget]);
 
   const hover = (e: PointerEvent, index: number) => {
     if (e.pointerType !== "mouse" || (!e.movementX && !e.movementY)) return;
+    if (!window.matchMedia(WIDE).matches) return;
     if (index === open) return forget();
     if (intent.current?.index === index) return;
     forget();
@@ -126,22 +144,46 @@ export function PackagesPanels({ packages }: { packages: PackageCard[] }) {
   const pick = (index: number) => {
     forget();
     if (index === open) return;
-    setOpen(index);
-    const panel = list.current?.children[index] as HTMLElement | undefined;
-    if (!panel || window.matchMedia("(min-width: 1024px)").matches) return;
-    const from = panel.getBoundingClientRect().top;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let start = 0;
-    cancelAnimationFrame(glide.current);
-    const step = (now: number) => {
-      start ||= now;
-      const t = calm ? 1 : Math.min(1, (now - start) / GLIDE);
-      const at = from + (HEADER - from) * (1 - Math.pow(1 - t, 4));
-      const off = panel.getBoundingClientRect().top - at;
-      window.scrollBy({ top: off, behavior: "instant" });
-      if (t < 1) glide.current = requestAnimationFrame(step);
-    };
-    glide.current = requestAnimationFrame(step);
+    const ul = list.current;
+    const section = ul?.closest("section");
+    if (!ul || !section || window.matchMedia(WIDE).matches) return setOpen(index);
+
+    cancelAnimationFrame(frame.current);
+    const before = section.getBoundingClientRect().top;
+    flushSync(() => setOpen(index));
+    moves.current.forEach((m) => m.cancel());
+    moves.current = [];
+
+    const panel = ul.children[index] as HTMLElement;
+    const shut = parseFloat(getComputedStyle(ul).getPropertyValue("--step-y"));
+    const top = ul.getBoundingClientRect().top + index * shut;
+    const fits = top >= HEADER && top + panel.offsetHeight <= window.innerHeight - EDGE;
+    if (!fits) window.scrollBy({ top: top - HEADER, behavior: "instant" });
+
+    const shift = before - section.getBoundingClientRect().top;
+    if (Math.abs(shift) < 1 || window.matchMedia(CALM).matches) return;
+    moves.current = [section.previousElementSibling, section, section.nextElementSibling]
+      .filter((el) => el !== null)
+      .map((el) =>
+        el.animate(
+          [{ transform: `translate3d(0, ${shift}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
+          { duration: MOVE, easing: EASE },
+        ),
+      );
+
+    const all = [...ul.children]
+      .flatMap((el) => el.getAnimations())
+      .filter((a) => a instanceof CSSTransition && a.transitionProperty === "transform")
+      .concat(moves.current);
+    all.forEach((a) => a.pause());
+    frame.current = requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => {
+        const now = document.timeline.currentTime;
+        all.forEach((a) => {
+          a.startTime = now;
+        });
+      });
+    });
   };
 
   return (
