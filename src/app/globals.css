@@ -12,6 +12,9 @@
   --color-brand-ink-muted: #4b4b4b;
   --color-brand-paper-line: #d9d9d5;
 
+  --radius-card: 16px;
+  --radius-tile: 10px;
+
   --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
   --font-body: var(--font-barlow), system-ui, sans-serif;
   --font-signature: var(--font-mrs), cursive;
@@ -58,6 +61,161 @@
     to {
       transform: translate3d(-50%, 0, 0);
     }
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    height: 46px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .btn-arrow {
+    transition: transform 0.25s ease;
+  }
+  .btn-yellow {
+    background: var(--color-brand-yellow);
+    color: var(--color-brand-black);
+  }
+  .btn-dark {
+    background: var(--color-brand-black);
+    color: var(--color-brand-white);
+  }
+  .btn-white {
+    background: var(--color-brand-white);
+    color: var(--color-brand-black);
+  }
+  .btn-line {
+    border-color: rgb(255 255 255 / 0.28);
+    color: var(--color-brand-white);
+  }
+  .btn-ink {
+    border-color: rgb(10 10 10 / 0.4);
+    color: var(--color-brand-black);
+  }
+  .btn-round {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease,
+      opacity 0.25s ease;
+  }
+  .btn-round svg {
+    width: 20px;
+    height: 20px;
+  }
+  @media (hover: hover) {
+    .btn:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+    .btn-yellow:hover {
+      background: var(--color-brand-white);
+    }
+    .btn-dark:hover {
+      background: #2b2b2b;
+    }
+    .btn-white:hover {
+      background: var(--color-brand-yellow);
+    }
+    .btn-line:hover {
+      border-color: var(--color-brand-white);
+      background: var(--color-brand-white);
+      color: var(--color-brand-black);
+    }
+    .btn-ink:hover,
+    .btn-round:hover {
+      border-color: var(--color-brand-black);
+      background: var(--color-brand-black);
+      color: var(--color-brand-white);
+    }
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--color-brand-yellow);
+    color: var(--color-brand-black);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .eyebrow {
+    color: var(--color-brand-yellow);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .title,
+  .title-md,
+  .title-page {
+    font-family: var(--font-display);
+    line-height: 0.9;
+  }
+  .title {
+    font-size: clamp(3rem, 16vw, 5.5rem);
+  }
+  .title-md {
+    font-size: clamp(2.75rem, 13vw, 4.25rem);
+  }
+  .title-page {
+    font-size: clamp(3.1rem, 16.4vw, 6.5rem);
+  }
+  @media (min-width: 1024px) {
+    .btn {
+      height: 50px;
+      padding-inline: 24px;
+      font-size: 16px;
+    }
+    .btn-round {
+      width: 50px;
+      height: 50px;
+    }
+    .title {
+      font-size: clamp(5.75rem, 7.8vw, 7rem);
+    }
+    .title-md {
+      font-size: 5rem;
+    }
+    .title-page {
+      font-size: clamp(6.5rem, 10vw, 9rem);
+    }
+  }
+  .btn-sm {
+    height: 44px;
+    padding-inline: 18px;
+    font-size: 15px;
   }
 }
 
@@ -400,7 +558,7 @@ body {
 .panels > ul {
   --gap: 8px;
   --pad: 18px;
-  --edge: 6px;
+  --edge: 16px;
   --open: 100cqw;
   --unit: 100cqw;
   --shut: 128px;
@@ -410,7 +568,7 @@ body {
   height: calc(var(--tall) + (var(--n) - 1) * var(--step-y));
   overflow: hidden;
   overflow: clip;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
 }
 .panel {
   position: absolute;
@@ -434,16 +592,24 @@ body {
   background:
     linear-gradient(var(--color-brand-black) 0 0) bottom / 100% calc(var(--gap) + var(--edge))
       no-repeat,
-    radial-gradient(circle at 100% 0, transparent 5.5px, var(--color-brand-black) 6px) 0 0 /
-      var(--edge) var(--edge) no-repeat,
-    radial-gradient(circle at 0 0, transparent 5.5px, var(--color-brand-black) 6px) 100% 0 /
-      var(--edge) var(--edge) no-repeat;
+    radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--edge) - 0.5px),
+        var(--color-brand-black) var(--edge)
+      )
+      0 0 / var(--edge) var(--edge) no-repeat,
+    radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--edge) - 0.5px),
+        var(--color-brand-black) var(--edge)
+      )
+      100% 0 / var(--edge) var(--edge) no-repeat;
 }
 .panel-box {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   background: var(--color-brand-surface);
 }
 .panel-hit {
@@ -462,12 +628,6 @@ body {
   top: 18px;
   left: var(--pad);
   z-index: 20;
-  padding: 4px 12px;
-  border-radius: 3px;
-  background: var(--color-brand-yellow);
-  color: var(--color-brand-black);
-  font-size: 13px;
-  font-weight: 700;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -634,10 +794,18 @@ body {
     background:
       linear-gradient(var(--color-brand-black) 0 0) right / calc(var(--gap) + var(--edge)) 100%
         no-repeat,
-      radial-gradient(circle at 0 100%, transparent 5.5px, var(--color-brand-black) 6px) 0 0 /
-        var(--edge) var(--edge) no-repeat,
-      radial-gradient(circle at 0 0, transparent 5.5px, var(--color-brand-black) 6px) 0 100% /
-        var(--edge) var(--edge) no-repeat;
+      radial-gradient(
+          circle at 0 100%,
+          transparent calc(var(--edge) - 0.5px),
+          var(--color-brand-black) var(--edge)
+        )
+        0 0 / var(--edge) var(--edge) no-repeat,
+      radial-gradient(
+          circle at 0 0,
+          transparent calc(var(--edge) - 0.5px),
+          var(--color-brand-black) var(--edge)
+        )
+        0 100% / var(--edge) var(--edge) no-repeat;
   }
   .panel-badge {
     opacity: 1;

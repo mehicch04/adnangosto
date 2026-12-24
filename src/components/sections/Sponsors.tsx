@@ -20,22 +20,16 @@ export async function Sponsors() {
   const sponsors = await getSponsors();
   if (sponsors.length === 0) return null;
   const tile =
-    "group grid h-28 place-items-center rounded-lg bg-white px-6 shadow-[0_20px_40px_-28px_rgba(0,0,0,0.9)] transition-[transform,box-shadow] duration-300 sm:h-32";
+    "group grid h-28 place-items-center rounded-card bg-white px-6 shadow-[0_20px_40px_-28px_rgba(0,0,0,0.9)] transition-[transform,box-shadow] duration-300 sm:h-32";
 
   return (
     <section
       aria-labelledby="sponzori-naslov"
-      className="border-t border-brand-line px-5 py-20 lg:py-24"
+      className="border-t border-brand-line px-5 py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl">
-        <p className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-brand-yellow uppercase">
-          <span className="h-0.5 w-8 bg-brand-yellow" />
-          Sponzori i suradnje
-        </p>
-        <h2
-          id="sponzori-naslov"
-          className="mt-4 font-display text-5xl leading-[0.9] sm:text-6xl lg:text-7xl"
-        >
+        <p className="eyebrow">Sponzori i suradnje</p>
+        <h2 id="sponzori-naslov" className="title-md mt-2">
           Uz mene <span className="text-brand-yellow">stoje</span>
         </h2>
         <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">

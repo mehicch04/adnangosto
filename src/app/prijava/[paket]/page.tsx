@@ -48,10 +48,7 @@ export default async function ApplicationPage({ params }: Props) {
             <p className="hidden text-sm text-white/60 sm:block">
               Prijava za <span className="font-semibold text-white">{pkg.name}</span>
             </p>
-            <Link
-              href={`/paketi/${pkg.slug}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/15 px-4 text-sm font-semibold text-white transition-colors hover:border-white/40"
-            >
+            <Link href={`/paketi/${pkg.slug}`} className="btn btn-sm btn-line">
               <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
                 <path
                   d="m4 4 8 8m0-8-8 8"
@@ -67,9 +64,7 @@ export default async function ApplicationPage({ params }: Props) {
       </header>
       <main id="sadrzaj" className="mx-auto max-w-6xl px-5 pt-8 pb-16 lg:pt-14 lg:pb-24">
         <div className="mb-8 lg:hidden">
-          <p className="text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase">
-            Prijava za paket
-          </p>
+          <p className="eyebrow">Prijava za paket</p>
           <h1 className="mt-1 font-display text-4xl leading-none">{pkg.name}</h1>
           <p className="mt-2 text-sm text-white/65">
             <span className="font-semibold text-white">

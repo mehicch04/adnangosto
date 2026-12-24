@@ -99,7 +99,7 @@ export function PhotoWall({
               type="button"
               onClick={() => openAt(i)}
               aria-label={`Povećaj: ${p.alt}`}
-              className="group block w-full overflow-hidden bg-brand-surface"
+              className="group block w-full overflow-hidden rounded-tile bg-brand-surface"
               style={{ aspectRatio: `${p.w} / ${p.h}` }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

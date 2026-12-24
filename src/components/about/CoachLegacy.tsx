@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { mentors } from "@/content/about";
 import { getTexts } from "@/lib/content/texts";
 
 export async function CoachLegacy() {
   const { athletes } = await getTexts();
   return (
-    <section className="px-5 py-24 lg:py-32">
+    <section className="px-5 py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2 lg:gap-20">
         <div>
-          <h2 className="font-display text-6xl leading-[0.9] sm:text-7xl">
+          <h2 className="title-md">
             Učio od <span className="text-brand-yellow">najboljih</span>
           </h2>
           <p className="mt-6 max-w-md text-lg text-brand-muted">
@@ -27,7 +28,7 @@ export async function CoachLegacy() {
           </ul>
         </div>
 
-        <div className="relative overflow-hidden rounded-3xl bg-brand-yellow p-8 text-brand-black lg:p-12">
+        <div className="relative overflow-hidden rounded-card bg-brand-yellow p-8 text-brand-black lg:p-12">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -right-6 -bottom-10 font-display text-[11rem] leading-none text-brand-black/10"
@@ -55,11 +56,9 @@ export async function CoachLegacy() {
               </li>
             ))}
           </ul>
-          <Link
-            href="/natjecatelji"
-            className="relative mt-10 inline-flex min-h-14 items-center rounded-md bg-brand-black px-7 text-lg font-semibold text-white transition-colors hover:text-brand-yellow"
-          >
+          <Link href="/natjecatelji" className="btn btn-dark relative mt-8">
             Pogledaj natjecatelje
+            <ArrowRightIcon className="btn-arrow" />
           </Link>
         </div>
       </div>

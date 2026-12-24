@@ -4,12 +4,10 @@ import { profileFacts } from "@/content/about";
 export function AboutHero() {
   return (
     <section className="relative isolate overflow-hidden pt-16 lg:pt-20">
-      <div className="mx-auto grid max-w-7xl items-end gap-10 px-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-0">
+      <div className="mx-auto grid max-w-[82.5rem] items-end gap-10 px-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-0">
         <div className="relative z-10 pt-10 pb-6 lg:pt-24 lg:pb-24">
-          <p className="flex animate-rise items-center gap-3 font-semibold text-brand-yellow">
-            <span className="h-0.5 w-10 bg-brand-yellow" />O meni
-          </p>
-          <h1 className="mt-5 font-display text-[clamp(4.5rem,17vw,11rem)] leading-[0.82]">
+          <p className="eyebrow animate-rise">O meni</p>
+          <h1 className="title-page mt-2">
             <span className="block animate-rise [animation-delay:120ms]">Adnan</span>
             <span className="block animate-rise [animation-delay:220ms]">Gosto</span>
             <span className="text-outline block animate-rise [animation-delay:320ms]">
@@ -20,7 +18,7 @@ export function AboutHero() {
             Trener, natjecatelj i čovjek koji je od hobija napravio posao. Petnaest godina u
             teretani, na pozornici i uz natjecatelje koje sam doveo do pro karata.
           </p>
-          <dl className="mt-12 grid max-w-xl animate-rise grid-cols-2 gap-px overflow-hidden rounded-xl bg-brand-line [animation-delay:560ms] sm:grid-cols-4">
+          <dl className="mt-12 grid max-w-xl animate-rise grid-cols-2 gap-px overflow-hidden rounded-card bg-brand-line [animation-delay:560ms] sm:grid-cols-4">
             {profileFacts.map((f) => (
               <div key={f.label} className="bg-brand-black p-4">
                 <dt className="font-display text-3xl leading-none text-brand-yellow">{f.value}</dt>
@@ -30,7 +28,7 @@ export function AboutHero() {
           </dl>
         </div>
 
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-md lg:mr-[min(-1.25rem,calc((100vw-80rem)/-2-1.25rem))] lg:ml-0 lg:aspect-auto lg:h-full lg:w-auto lg:max-w-none">
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-md lg:mr-[min(-1.25rem,calc((100vw-82.5rem)/-2-1.25rem))] lg:ml-0 lg:aspect-auto lg:h-full lg:w-auto lg:max-w-none">
           <div
             aria-hidden="true"
             className="absolute inset-0 -translate-x-6 bg-brand-yellow"

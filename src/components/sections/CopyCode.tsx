@@ -14,11 +14,11 @@ export function CopyCode({ code }: { code: string }) {
           window.setTimeout(() => setCopied(false), 2000);
         } catch {}
       }}
-      className="group inline-flex min-h-12 items-center gap-3 rounded-md border-2 border-dashed border-brand-black/40 px-5 font-display text-3xl leading-none tracking-wider transition-colors hover:border-brand-black"
+      className="group inline-flex h-[46px] items-center gap-3 rounded-full border border-dashed border-brand-black/45 px-5 font-display text-2xl leading-none tracking-wider transition-colors hover:border-brand-black lg:h-[50px]"
       aria-label={`Kopiraj kod ${code}`}
     >
       {code}
-      <span className="font-body text-xs font-bold tracking-[0.12em] uppercase" aria-live="polite">
+      <span className="font-body text-sm font-bold tracking-normal" aria-live="polite">
         {copied ? "Kopirano" : "Kopiraj"}
       </span>
     </button>

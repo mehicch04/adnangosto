@@ -5,7 +5,7 @@ function Place({ place }: { place: Result["place"] }) {
   const pro = place === "Pro";
   return (
     <span
-      className={`grid size-14 shrink-0 place-items-center rounded-xl font-display text-2xl leading-none ${
+      className={`grid size-14 shrink-0 place-items-center rounded-tile font-display text-2xl leading-none ${
         pro
           ? "bg-brand-black text-brand-yellow"
           : gold
@@ -22,11 +22,11 @@ export function CareerResults() {
   return (
     <section
       id="titule"
-      className="scroll-mt-24 bg-brand-paper px-5 py-24 text-brand-black lg:py-32"
+      className="scroll-mt-24 bg-brand-paper px-5 py-20 text-brand-black lg:py-28"
     >
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
-          <h2 className="font-display text-[clamp(3rem,15.4vw,3.75rem)] leading-[0.9] sm:text-7xl lg:text-8xl">
+          <h2 className="title-md">
             Natjecateljska
             <br />
             karijera
@@ -37,7 +37,7 @@ export function CareerResults() {
           </p>
         </div>
 
-        <ol className="mt-16 space-y-4">
+        <ol className="mt-12 space-y-4">
           {resultsByYear.map((y) => (
             <li
               key={y.year}
@@ -46,9 +46,7 @@ export function CareerResults() {
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <p className="font-display text-7xl leading-none lg:text-8xl">{y.year}</p>
                 {y.highlight && (
-                  <p className="mt-3 inline-block rounded-full bg-brand-black px-3 py-1 text-sm font-semibold text-brand-yellow">
-                    {y.highlight}
-                  </p>
+                  <p className="tag mt-3 bg-brand-black text-brand-yellow">{y.highlight}</p>
                 )}
               </div>
               <ul className="divide-y divide-brand-paper-line">
@@ -62,7 +60,7 @@ export function CareerResults() {
                       <p className="text-lg leading-snug font-semibold">
                         {r.event}
                         {r.overall && (
-                          <span className="ml-2 inline-block rounded bg-brand-yellow px-2 py-0.5 align-middle text-xs font-semibold text-brand-black">
+                          <span className="tag ml-2 px-2.5 py-0.5 align-middle text-xs">
                             Apsolutni pobjednik
                           </span>
                         )}

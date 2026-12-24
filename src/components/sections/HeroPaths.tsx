@@ -8,7 +8,7 @@ export const GOAL_EVENT = "adnangosto:cilj";
 export function HeroPaths() {
   return (
     <div>
-      <p className="text-xs font-bold tracking-[0.16em] text-white/45 uppercase">Kreni od cilja</p>
+      <p className="text-sm font-semibold text-white/55">Kreni od cilja</p>
       <ul
         aria-label="Kreni od cilja"
         className="mt-2 divide-y divide-white/10 sm:mt-3 sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-2 sm:divide-y-0"

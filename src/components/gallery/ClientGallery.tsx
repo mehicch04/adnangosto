@@ -44,7 +44,7 @@ export function ClientGallery({ items }: { items: GalleryClient[] }) {
                 setFilter(f.id);
                 setLimit(PAGE);
               }}
-              className={`inline-flex h-11 items-center gap-1.5 rounded-full border-2 px-3.5 text-[15px] font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-35 sm:h-12 sm:gap-2 sm:px-5 ${
+              className={`inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-35 sm:gap-2 sm:px-5 ${
                 active
                   ? "border-brand-black bg-brand-black text-white"
                   : "border-brand-paper-line bg-white text-brand-black hover:border-brand-black"
@@ -70,7 +70,7 @@ export function ClientGallery({ items }: { items: GalleryClient[] }) {
               aria-label={`${c.alt} ${i + 1}, ${photosLabel(c.photos.length)}`}
               className="group block w-full text-left"
             >
-              <span className="relative block aspect-square overflow-hidden rounded-lg bg-brand-paper-line">
+              <span className="relative block aspect-square overflow-hidden rounded-tile bg-brand-paper-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={smallSrc(c.photos[0])}
@@ -109,11 +109,7 @@ export function ClientGallery({ items }: { items: GalleryClient[] }) {
 
       {list.length > limit && (
         <div className="mt-10 flex flex-col items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setLimit((l) => l + PAGE)}
-            className="inline-flex min-h-14 items-center rounded-full bg-brand-black px-9 text-lg font-bold text-white transition-colors hover:bg-brand-yellow hover:text-brand-black"
-          >
+          <button type="button" onClick={() => setLimit((l) => l + PAGE)} className="btn btn-dark">
             Prikaži još
           </button>
           <p className="text-sm text-brand-ink-muted tabular-nums" aria-live="polite">

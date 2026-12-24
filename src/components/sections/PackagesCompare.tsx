@@ -19,7 +19,7 @@ export function PackagesCompare({ packages }: { packages: PackageCard[] }) {
         <span className="font-display text-3xl leading-none transition-colors group-hover:text-brand-yellow sm:text-4xl">
           Usporedi pakete
         </span>
-        <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-white/20 transition-[background-color,border-color,transform] duration-300 group-open:rotate-180 group-open:border-brand-yellow group-open:bg-brand-yellow">
+        <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-white/20 transition-[background-color,border-color,transform] duration-300 group-open:rotate-180 group-open:border-brand-yellow group-open:bg-brand-yellow">
           <span className="absolute h-0.5 w-4 bg-white group-open:bg-brand-black" />
           <span className="absolute h-4 w-0.5 bg-white transition-transform duration-300 group-open:rotate-90 group-open:opacity-0" />
         </span>

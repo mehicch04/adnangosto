@@ -3,10 +3,10 @@ import { quote, story } from "@/content/about";
 
 export function Story() {
   return (
-    <section className="px-5 py-24 lg:py-32">
+    <section className="px-5 py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-card">
             <Image
               src="/images/om-prica.webp"
               alt="Adnan Gosto u teretani"
@@ -17,7 +17,7 @@ export function Story() {
           </div>
         </div>
         <div>
-          <h2 className="font-display text-6xl leading-[0.9] sm:text-7xl lg:text-8xl">
+          <h2 className="title-md">
             Kako je
             <br />
             <span className="text-brand-yellow">sve počelo</span>

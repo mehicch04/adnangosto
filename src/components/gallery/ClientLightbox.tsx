@@ -147,11 +147,7 @@ export function ClientLightbox({
           {client.result && (
             <p className="font-display text-4xl leading-[0.95] lg:text-5xl">{client.result}</p>
           )}
-          {who && (
-            <p className="mt-2 text-[13px] font-bold tracking-[0.14em] text-white/60 uppercase">
-              {who}
-            </p>
-          )}
+          {who && <p className="mt-2 text-sm font-semibold text-white/60">{who}</p>}
           {client.story && <p className="mt-4 leading-relaxed text-white/75">{client.story}</p>}
           {client.testimonial && (
             <blockquote className="mt-5 border-l-2 border-brand-yellow pl-4 text-white/85">

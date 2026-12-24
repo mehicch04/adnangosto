@@ -25,7 +25,7 @@ export function ProcessCard({ className, children }: { className: string; childr
     <li
       ref={ref}
       data-in={inView}
-      className={`group flex flex-col overflow-hidden rounded-[28px] border border-white/10 bg-brand-surface ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-card border border-white/10 bg-brand-surface ${className}`}
     >
       {children}
     </li>

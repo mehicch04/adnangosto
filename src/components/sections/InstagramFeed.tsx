@@ -21,19 +21,16 @@ export async function InstagramFeed() {
   return (
     <section
       aria-labelledby="instagram-naslov"
-      className="border-t border-brand-line px-5 py-24 lg:py-28"
+      className="border-t border-brand-line px-5 py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="flex items-center gap-2 text-sm font-semibold tracking-[0.14em] text-brand-yellow uppercase">
+            <p className="eyebrow flex items-center gap-2">
               <InstagramIcon className="size-4" />
               {site.instagramHandle}
             </p>
-            <h2
-              id="instagram-naslov"
-              className="mt-3 font-display text-6xl leading-[0.88] sm:text-7xl"
-            >
+            <h2 id="instagram-naslov" className="title-md mt-2">
               Svaki dan <span className="text-brand-yellow">u teretani</span>
             </h2>
           </div>
@@ -41,7 +38,7 @@ export async function InstagramFeed() {
             href={site.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 self-start rounded-sm border border-white/20 px-6 text-[13px] font-bold tracking-[0.14em] uppercase transition-colors hover:border-brand-yellow hover:text-brand-yellow sm:self-auto"
+            className="btn btn-line self-start sm:self-auto"
           >
             <InstagramIcon className="size-4" />
             Prati na Instagramu
@@ -56,7 +53,7 @@ export async function InstagramFeed() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Otvori objavu na Instagramu: ${p.alt}`}
-                className="group relative block aspect-square overflow-hidden rounded-lg bg-brand-surface"
+                className="group relative block aspect-square overflow-hidden rounded-tile bg-brand-surface"
               >
                 <Image
                   src={p.src}
@@ -71,7 +68,7 @@ export async function InstagramFeed() {
                   className={`absolute inset-0 flex flex-col ${p.caption ? "justify-end" : "items-center justify-center"} bg-gradient-to-t from-brand-black/90 via-brand-black/40 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}
                 >
                   {p.date && (
-                    <span className="text-[11px] font-bold tracking-[0.14em] text-brand-yellow uppercase">
+                    <span className="text-xs font-bold text-brand-yellow">
                       {dateFormat.format(new Date(p.date))}
                     </span>
                   )}

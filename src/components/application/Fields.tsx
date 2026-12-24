@@ -11,7 +11,7 @@ type Props = {
 };
 
 const control =
-  "w-full rounded-md border bg-brand-black px-4 text-base text-white placeholder:text-white/35 transition-[border-color,box-shadow] outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/25";
+  "w-full rounded-tile border bg-brand-black px-4 text-base text-white placeholder:text-white/35 transition-[border-color,box-shadow] outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/25";
 
 function weekWord(n: number) {
   const a = n % 10;
@@ -29,11 +29,7 @@ function Label({ field, htmlFor }: { field: Field; htmlFor?: string }) {
       className="flex flex-wrap items-baseline gap-x-2 text-[15px] font-semibold text-white"
     >
       {field.label}
-      {!field.required && (
-        <span className="text-xs font-semibold tracking-wide text-white/45 uppercase">
-          Neobvezno
-        </span>
-      )}
+      {!field.required && <span className="text-xs font-semibold text-white/50">Neobvezno</span>}
     </Tag>
   );
 }
@@ -98,7 +94,7 @@ export function FieldInput({ field, value, error, onChange, onBlur }: Props) {
                   className="peer sr-only"
                 />
                 <span
-                  className={`flex min-h-12 items-center justify-center gap-2 rounded-md border px-4 text-[15px] font-semibold transition-[background-color,border-color,color,transform] duration-200 select-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-yellow peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-brand-surface active:scale-[0.97] ${
+                  className={`flex min-h-12 items-center justify-center gap-2 rounded-tile border px-4 text-[15px] font-semibold transition-[background-color,border-color,color,transform] duration-200 select-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-yellow peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-brand-surface active:scale-[0.97] ${
                     checked
                       ? "border-brand-yellow bg-brand-yellow text-brand-black"
                       : `${error ? "border-[#ff8a7a]/60" : "border-white/15"} bg-brand-black text-white/85 hover:border-white/40`

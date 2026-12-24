@@ -55,11 +55,7 @@ export function StickyCta({
           <span className="block font-display text-3xl leading-none text-white">{price}</span>
           <span className="text-xs text-white/60">{unit}</span>
         </p>
-        <Link
-          href={href}
-          tabIndex={show ? 0 : -1}
-          className="ml-auto inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-brand-yellow px-5 text-[15px] font-bold text-brand-black"
-        >
+        <Link href={href} tabIndex={show ? 0 : -1} className="btn btn-yellow ml-auto flex-1">
           Prijavi se
         </Link>
       </div>

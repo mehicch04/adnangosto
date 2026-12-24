@@ -32,9 +32,7 @@ function Card({ t }: { t: Testimonial }) {
         </span>
         <span className="min-w-0">
           <span className="block font-semibold text-white">{t.name}</span>
-          <span className="mt-0.5 block text-xs font-semibold tracking-[0.14em] text-brand-yellow uppercase">
-            {t.role}
-          </span>
+          <span className="mt-0.5 block text-sm font-semibold text-brand-yellow">{t.role}</span>
         </span>
       </figcaption>
     </figure>
@@ -70,17 +68,12 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     <section
       id="iskustva"
       aria-labelledby="iskustva-naslov"
-      className="scroll-mt-24 overflow-hidden border-t border-brand-line py-24 lg:py-32"
+      className="scroll-mt-24 overflow-hidden border-t border-brand-line py-20 lg:py-28"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mx-auto flex max-w-[82.5rem] flex-col gap-6 px-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-semibold tracking-[0.2em] text-brand-yellow uppercase">
-            Iskustva klijenata
-          </p>
-          <h2
-            id="iskustva-naslov"
-            className="mt-3 font-display text-6xl leading-[0.88] sm:text-7xl lg:text-8xl"
-          >
+          <p className="eyebrow">Iskustva klijenata</p>
+          <h2 id="iskustva-naslov" className="title mt-2">
             Njihove riječi,
             <br />
             <span className="text-brand-yellow">ne moje</span>
@@ -92,7 +85,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
       </div>
 
       {items.length < 3 ? (
-        <div className="mx-auto mt-14 flex max-w-7xl flex-wrap gap-4 px-5">
+        <div className="mx-auto mt-14 flex max-w-[82.5rem] flex-wrap gap-4 px-5">
           {items.map((t) => (
             <Card key={t.id} t={t} />
           ))}

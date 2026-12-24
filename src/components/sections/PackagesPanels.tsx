@@ -247,7 +247,7 @@ export function PackagesPanels({ packages }: { packages: PackageCard[] }) {
                   </span>
                 </button>
 
-                {p.badge && <span className="panel-badge">{p.badge}</span>}
+                {p.badge && <span className="tag panel-badge">{p.badge}</span>}
 
                 <div aria-hidden="true" className="panel-shut">
                   <p className="panel-name font-display">{tidy(p.name)}</p>
@@ -258,7 +258,7 @@ export function PackagesPanels({ packages }: { packages: PackageCard[] }) {
                       </span>
                       <span className="text-[15px] font-semibold text-white/80">{p.priceUnit}</span>
                     </p>
-                    <p className="mt-1 text-[13px] text-white/55 max-lg:hidden">
+                    <p className="mt-1.5 text-xs text-white/55 max-lg:hidden">
                       {PRICE_ANCHOR_LABEL}: <span className="whitespace-nowrap">{p.anchor}</span>
                     </p>
                   </div>
@@ -291,21 +291,16 @@ export function PackagesPanels({ packages }: { packages: PackageCard[] }) {
                       </p>
                     </div>
                   </div>
-                  <div className="mt-6 flex gap-2.5">
-                    <Link
-                      href={`/prijava/${p.slug}`}
-                      className="group/cta inline-flex min-h-14 flex-1 items-center justify-between gap-3 rounded-full bg-brand-yellow py-2 pr-2 pl-7 text-lg font-bold text-brand-black transition-colors duration-300 hover:bg-white"
-                    >
+                  <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex">
+                    <Link href={`/prijava/${p.slug}`} className="btn btn-yellow max-sm:px-3">
                       <span>
                         Prijavi se<span className="sr-only"> za {p.name}</span>
                       </span>
-                      <span className="grid size-10 place-items-center rounded-full bg-brand-black text-brand-yellow transition-transform duration-300 group-hover/cta:translate-x-0.5">
-                        <ArrowRightIcon className="size-5" />
-                      </span>
+                      <ArrowRightIcon className="btn-arrow" />
                     </Link>
                     <Link
                       href={`/paketi/${p.slug}`}
-                      className="inline-flex min-h-14 items-center rounded-full border border-white/35 bg-black/30 px-6 text-lg font-bold transition-colors duration-300 hover:border-white hover:bg-white hover:text-brand-black"
+                      className="btn btn-line bg-black/30 hover:bg-white max-sm:px-3"
                     >
                       Detalji<span className="sr-only"> paketa {p.name}</span>
                     </Link>

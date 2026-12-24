@@ -88,7 +88,7 @@ export default async function PackagePage({ params }: Props) {
             aria-hidden="true"
             className="absolute inset-x-0 top-0 -z-10 h-[60%] bg-gradient-to-b from-brand-surface to-transparent"
           />
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-16 lg:gap-y-0">
+          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-x-16 lg:gap-y-0">
             <div className="animate-rise">
               <nav aria-label="Putanja" className="text-sm text-white/55">
                 <ol className="flex flex-wrap items-center gap-2">
@@ -109,22 +109,14 @@ export default async function PackagePage({ params }: Props) {
                   </li>
                 </ol>
               </nav>
-              {pkg.badge && (
-                <p className="mt-8 inline-block rounded-sm bg-brand-yellow px-2.5 py-1 text-xs font-bold tracking-[0.14em] text-brand-black uppercase">
-                  {pkg.badge}
-                </p>
-              )}
-              <h1
-                className={`${pkg.badge ? "mt-4" : "mt-8"} font-display text-[clamp(3.75rem,11vw,8.5rem)] leading-[0.85]`}
-              >
-                {pkg.name}
-              </h1>
+              {pkg.badge && <p className="tag mt-8">{pkg.badge}</p>}
+              <h1 className={`${pkg.badge ? "mt-4" : "mt-8"} title`}>{pkg.name}</h1>
               <p className="mt-6 max-w-xl text-xl text-white/85">{pkg.tagline}</p>
               <p className="mt-3 max-w-xl text-white/60">{pkg.audience}</p>
             </div>
 
             <aside className="lg:row-span-2 lg:pt-10">
-              <div className="animate-rise overflow-hidden rounded-lg border border-brand-line bg-brand-surface [animation-delay:120ms] lg:sticky lg:top-28">
+              <div className="animate-rise overflow-hidden rounded-card border border-brand-line bg-brand-surface [animation-delay:120ms] lg:sticky lg:top-28">
                 <div className="relative aspect-[16/10]">
                   <Image
                     src={pkg.image}
@@ -160,13 +152,9 @@ export default async function PackagePage({ params }: Props) {
                       <dd className="text-right font-semibold">Online, bilo gdje</dd>
                     </div>
                   </dl>
-                  <Link
-                    id="paket-cta"
-                    href={apply}
-                    className="group mt-7 flex min-h-14 items-center justify-center gap-2 rounded-md bg-brand-yellow px-6 text-lg font-bold text-brand-black transition-colors hover:bg-[#f5c24a]"
-                  >
+                  <Link id="paket-cta" href={apply} className="btn btn-yellow mt-7 w-full">
                     Prijavi se za ovaj paket
-                    <ArrowRightIcon className="size-5 transition-transform group-hover:translate-x-1" />
+                    <ArrowRightIcon className="btn-arrow" />
                   </Link>
                   <p className="mt-4 text-center text-sm text-white/55">
                     Upitnik traje oko 10 minuta. Prijava te ni na što ne obvezuje.
@@ -175,22 +163,20 @@ export default async function PackagePage({ params }: Props) {
                     href={chat.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-5 flex min-h-12 items-center justify-center gap-2.5 rounded-md border border-white/15 px-5 text-[15px] font-semibold text-white transition-colors hover:border-white/40"
+                    className="btn btn-line mt-5 w-full"
                   >
                     {chat.kind === "whatsapp" ? (
-                      <WhatsAppIcon className="size-5 text-[#25D366]" />
+                      <WhatsAppIcon className="text-[#25D366]" />
                     ) : (
-                      <InstagramIcon className="size-5" />
+                      <InstagramIcon />
                     )}
-                    Imaš pitanje? Piši mi na {chat.label}
+                    Pitaj me na {chat.kind === "whatsapp" ? "WhatsAppu" : "Instagramu"}
                   </a>
                 </div>
               </div>
             </aside>
             <div className="animate-rise [animation-delay:200ms]">
-              <h2 className="text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase lg:mt-12">
-                Za tebe je ako
-              </h2>
+              <h2 className="eyebrow lg:mt-12">Za tebe je ako</h2>
               <ul className="mt-5 space-y-4">
                 {pkg.forWho.map((f) => (
                   <li key={f} className="flex gap-4 text-lg text-white/85">
@@ -208,7 +194,7 @@ export default async function PackagePage({ params }: Props) {
         <section className="border-t border-brand-line px-5 py-20 lg:py-28">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             <div>
-              <h2 className="font-display text-6xl leading-[0.88] sm:text-7xl">
+              <h2 className="title-md">
                 Što <span className="text-brand-yellow">dobivaš</span>
               </h2>
               {pkg.intro.map((p) => (
@@ -217,7 +203,7 @@ export default async function PackagePage({ params }: Props) {
                 </p>
               ))}
             </div>
-            <ul className="grid gap-px overflow-hidden rounded-lg border border-brand-line bg-brand-line sm:grid-cols-2">
+            <ul className="grid gap-px overflow-hidden rounded-card border border-brand-line bg-brand-line sm:grid-cols-2">
               {pkg.includes.map((item, i) => (
                 <li
                   key={item.title}
@@ -236,9 +222,7 @@ export default async function PackagePage({ params }: Props) {
 
         <section className="bg-brand-paper px-5 py-20 text-brand-black lg:py-28">
           <div className="mx-auto max-w-7xl">
-            <h2 className="font-display text-6xl leading-[0.88] sm:text-7xl">
-              Kako izgleda suradnja
-            </h2>
+            <h2 className="title-md">Kako izgleda suradnja</h2>
             <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
               <span
                 aria-hidden="true"
@@ -271,9 +255,7 @@ export default async function PackagePage({ params }: Props) {
         {pkg.why && (
           <section className="px-5 py-20 lg:py-28">
             <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-              <h2 className="font-display text-5xl leading-[0.9] sm:text-6xl lg:text-7xl">
-                {pkg.why.title}
-              </h2>
+              <h2 className="title-md">{pkg.why.title}</h2>
               <div className="border-l-2 border-brand-yellow pl-6 lg:pl-10">
                 {pkg.why.paragraphs.map((p) => (
                   <p
@@ -293,8 +275,8 @@ export default async function PackagePage({ params }: Props) {
           className={`${pkg.why ? "" : "border-t border-brand-line"} px-5 pb-20 lg:pb-28 ${pkg.why ? "" : "pt-20 lg:pt-28"}`}
         >
           <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
-            <div className="rounded-lg border border-brand-line bg-brand-surface p-6 sm:p-8">
-              <h2 className="flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
+            <div className="rounded-card border border-brand-line bg-brand-surface p-6 sm:p-8">
+              <h2 className="eyebrow flex items-center gap-2.5">
                 <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 fill-current">
                   <path d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm-.9 4h1.8v1.8H9.1V5.5Zm0 3.5h1.8v5.5H9.1V9Z" />
                 </svg>
@@ -310,17 +292,15 @@ export default async function PackagePage({ params }: Props) {
               </ul>
             </div>
             <div>
-              <h2 className="text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
-                Pitanja o paketu
-              </h2>
+              <h2 className="eyebrow">Pitanja o paketu</h2>
               <div className="mt-3 border-t border-brand-line">
                 {pkg.faq.map((f) => (
                   <details key={f.q} className="faq-item group border-b border-brand-line">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
                       <span className="text-lg font-semibold">{f.q}</span>
-                      <span className="relative grid size-9 shrink-0 place-items-center rounded-full border border-white/15 transition-[background-color,border-color,transform] duration-300 group-open:rotate-180 group-open:border-brand-yellow group-open:bg-brand-yellow">
-                        <span className="absolute h-0.5 w-3.5 bg-white group-open:bg-brand-black" />
-                        <span className="absolute h-3.5 w-0.5 bg-white transition-transform duration-300 group-open:rotate-90 group-open:opacity-0" />
+                      <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-white/15 transition-[background-color,border-color,transform] duration-300 group-open:rotate-180 group-open:border-brand-yellow group-open:bg-brand-yellow">
+                        <span className="absolute h-0.5 w-4 bg-white group-open:bg-brand-black" />
+                        <span className="absolute h-4 w-0.5 bg-white transition-transform duration-300 group-open:rotate-90 group-open:opacity-0" />
                       </span>
                     </summary>
                     <p className="faq-body pb-6 text-white/70">{f.a}</p>
@@ -337,9 +317,9 @@ export default async function PackagePage({ params }: Props) {
           <Transformations ctaHref={apply} ctaLabel="Prijavi se" />
         )}
 
-        <section id="paket-kraj" className="px-5 py-24 lg:py-32">
+        <section id="paket-kraj" className="px-5 py-20 lg:py-28">
           <div className="mx-auto max-w-7xl">
-            <div className="relative isolate overflow-hidden rounded-lg bg-brand-yellow px-6 py-14 text-brand-black sm:px-12 lg:px-16 lg:py-20">
+            <div className="relative isolate overflow-hidden rounded-card bg-brand-yellow px-6 py-14 text-brand-black sm:px-12 lg:px-16 lg:py-20">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 200 150"
@@ -356,33 +336,26 @@ export default async function PackagePage({ params }: Props) {
                   GA
                 </text>
               </svg>
-              <h2 className="max-w-3xl font-display text-6xl leading-[0.88] sm:text-7xl lg:text-8xl">
-                Spreman za prvi korak?
-              </h2>
+              <h2 className="title max-w-3xl text-balance">Spreman za prvi korak?</h2>
               <p className="mt-5 max-w-lg text-lg font-semibold">
                 {pkg.name}, {formatPrice(pkg.price)} {pkg.priceUnit}. Ispuni upitnik i javljam ti se
                 na mail.
               </p>
-              <Link
-                href={apply}
-                className="group mt-9 inline-flex min-h-14 items-center gap-3 rounded-md bg-brand-black px-8 text-lg font-bold text-white transition-colors hover:text-brand-yellow"
-              >
+              <Link href={apply} className="btn btn-dark mt-8">
                 Prijavi se
-                <ArrowRightIcon className="size-5 transition-transform group-hover:translate-x-1" />
+                <ArrowRightIcon className="btn-arrow" />
               </Link>
             </div>
 
-            <h2 className="mt-24 font-display text-5xl leading-none sm:text-6xl">Ostali paketi</h2>
+            <h2 className="title-md mt-20">Ostali paketi</h2>
             <ul className="mt-8 grid gap-4 md:grid-cols-3">
               {others.map((o) => (
                 <li key={o.slug}>
                   <Link
                     href={`/paketi/${o.slug}`}
-                    className="group flex h-full flex-col rounded-lg border border-brand-line bg-brand-surface p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand-yellow/60"
+                    className="group flex h-full flex-col rounded-card border border-brand-line bg-brand-surface p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-brand-yellow/60"
                   >
-                    <span className="text-xs font-bold tracking-[0.14em] text-white/50 uppercase">
-                      {o.checkIn}
-                    </span>
+                    <span className="text-sm font-semibold text-white/55">{o.checkIn}</span>
                     <span className="mt-3 font-display text-4xl leading-none">{o.name}</span>
                     <span className="mt-3 flex-1 text-white/60">{o.audience}</span>
                     <span className="mt-6 flex items-center justify-between gap-4 border-t border-brand-line pt-4">

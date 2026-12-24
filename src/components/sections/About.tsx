@@ -14,7 +14,7 @@ export async function About() {
   return (
     <section
       id="o-meni"
-      className="relative isolate scroll-mt-24 overflow-hidden px-5 py-24 lg:py-36"
+      className="relative isolate scroll-mt-24 overflow-hidden px-5 py-20 lg:py-28"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-24">
         <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
@@ -23,7 +23,7 @@ export async function About() {
             className="absolute -top-8 -right-8 -bottom-8 left-1/3 -z-10 bg-brand-yellow"
             style={{ clipPath: "polygon(38% 0, 100% 0, 100% 100%, 0 100%)" }}
           />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-brand-surface">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-brand-surface">
             <Image
               src="/images/om-klupa-sm.webp"
               alt="Adnan Gosto"
@@ -41,7 +41,7 @@ export async function About() {
                   zlatnih medalja na pozornici
                 </span>
               </span>
-              <span className="rounded-full border border-white/25 bg-black/40 px-3 py-1.5 text-sm font-semibold backdrop-blur-md">
+              <span className="shrink-0 rounded-full border border-white/25 bg-black/40 px-3 py-1 text-[13px] font-semibold whitespace-nowrap backdrop-blur-md">
                 IFBB Pro od 2021.
               </span>
             </figcaption>
@@ -55,7 +55,7 @@ export async function About() {
           >
             &ldquo;
           </span>
-          <h2 className="mt-2 font-display text-5xl leading-[0.95] sm:text-6xl lg:text-[4.5rem]">
+          <h2 className="mt-2 font-display text-5xl leading-[0.95] sm:text-6xl lg:text-[4.25rem]">
             {quote.text}
           </h2>
           <p className="mt-6 font-signature text-6xl leading-none text-brand-yellow">
@@ -70,14 +70,9 @@ export async function About() {
               </div>
             ))}
           </dl>
-          <Link
-            href="/o-meni"
-            className="group mt-10 inline-flex min-h-14 items-center gap-3 rounded-full bg-brand-yellow py-2 pr-2 pl-7 text-lg font-bold text-brand-black transition-colors hover:bg-white"
-          >
+          <Link href="/o-meni" className="btn btn-yellow mt-9">
             Upoznaj me, cijela priča i titule
-            <span className="grid size-10 place-items-center rounded-full bg-brand-black text-brand-yellow transition-transform duration-300 group-hover:translate-x-1">
-              <ArrowRightIcon className="size-5" />
-            </span>
+            <ArrowRightIcon className="btn-arrow" />
           </Link>
         </div>
       </div>

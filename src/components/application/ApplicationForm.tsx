@@ -399,10 +399,8 @@ export function ApplicationForm({
     >
       <aside className="hidden lg:block">
         <div className="sticky top-28">
-          <div className="rounded-lg border border-brand-line bg-brand-surface p-6">
-            <p className="text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase">
-              Prijava za paket
-            </p>
+          <div className="rounded-card border border-brand-line bg-brand-surface p-6">
+            <p className="eyebrow">Prijava za paket</p>
             <p className="mt-2 font-display text-4xl leading-none">{packageName}</p>
             <p className="mt-3 text-sm text-white/70">
               <span className="font-semibold text-white">{price}</span> · {checkIn}
@@ -426,7 +424,7 @@ export function ApplicationForm({
                     disabled={!reachable || busy}
                     onClick={() => reachable && goTo(i)}
                     aria-current={current ? "step" : undefined}
-                    className={`group flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors ${
+                    className={`group flex w-full items-center gap-3 rounded-tile px-3 py-2.5 text-left transition-colors ${
                       current ? "bg-brand-surface" : reachable ? "hover:bg-brand-surface/60" : ""
                     } disabled:cursor-default`}
                   >
@@ -464,7 +462,7 @@ export function ApplicationForm({
               );
             })}
           </ol>
-          <p className="mt-6 flex gap-3 rounded-md border border-brand-line p-4 text-sm leading-relaxed text-white/60">
+          <p className="mt-6 flex gap-3 rounded-tile border border-brand-line p-4 text-sm leading-relaxed text-white/60">
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
@@ -508,7 +506,7 @@ export function ApplicationForm({
         </div>
 
         {restored && stepIndex < steps.length - 1 && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-3 text-sm lg:mt-0 lg:mb-6">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-tile border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-3 text-sm lg:mt-0 lg:mb-6">
             <p className="text-white/85">
               Odgovori od prošlog puta su spremljeni. Slike treba ponovno dodati.
             </p>
@@ -537,9 +535,9 @@ export function ApplicationForm({
 
           <div
             key={step.id}
-            className="animate-step rounded-lg border border-brand-line bg-brand-surface p-5 sm:p-8"
+            className="animate-step rounded-card border border-brand-line bg-brand-surface p-5 sm:p-8"
           >
-            <p className="hidden text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase lg:block">
+            <p className="eyebrow hidden lg:block">
               Korak {stepIndex + 1} od {steps.length}
             </p>
             <h2
@@ -597,7 +595,7 @@ export function ApplicationForm({
           {status.kind === "error" && (
             <div
               role="alert"
-              className="mt-4 rounded-md border border-[#ff8a7a]/50 bg-[#ff8a7a]/10 px-4 py-3 text-sm font-semibold text-[#ffb3a8]"
+              className="mt-4 rounded-tile border border-[#ff8a7a]/50 bg-[#ff8a7a]/10 px-4 py-3 text-sm font-semibold text-[#ffb3a8]"
             >
               {status.message}
             </div>
@@ -606,12 +604,7 @@ export function ApplicationForm({
           <div className="sticky bottom-0 z-10 -mx-5 mt-4 border-t border-brand-line bg-brand-black/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:pt-2">
             <div className="flex items-center gap-3">
               {stepIndex > 0 && (
-                <button
-                  type="button"
-                  onClick={back}
-                  disabled={busy}
-                  className="inline-flex min-h-13 items-center justify-center gap-2 rounded-md border border-white/15 px-5 font-semibold text-white transition-colors hover:border-white/40 disabled:opacity-50"
-                >
+                <button type="button" onClick={back} disabled={busy} className="btn btn-line">
                   <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4">
                     <path
                       d="M16 10H4m0 0 5-5m-5 5 5 5"
@@ -628,7 +621,7 @@ export function ApplicationForm({
               <button
                 type="submit"
                 disabled={busy}
-                className="group relative inline-flex min-h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-md bg-brand-yellow px-6 text-[15px] font-bold tracking-wide text-brand-black transition-colors hover:bg-[#f5c24a] disabled:cursor-wait sm:flex-none sm:px-8"
+                className="btn btn-yellow relative flex-1 overflow-hidden disabled:cursor-wait sm:flex-none sm:px-9"
               >
                 {status.kind === "uploading" && (
                   <span
@@ -736,7 +729,7 @@ function PhotoStep({
         {photoRules.map((rule, i) => (
           <li
             key={rule}
-            className="flex gap-3 rounded-md bg-brand-black/60 p-4 text-sm leading-snug text-white/75"
+            className="flex gap-3 rounded-tile bg-brand-black/60 p-4 text-sm leading-snug text-white/75"
           >
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-yellow font-display text-base leading-none text-brand-black">
               {i + 1}
@@ -761,7 +754,7 @@ function PhotoStep({
           setDragOver(false);
           if (!full) onFiles(e.dataTransfer.files);
         }}
-        className={`mt-6 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition-[border-color,background-color] duration-200 ${
+        className={`mt-6 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-8 text-center transition-[border-color,background-color] duration-200 ${
           full
             ? "cursor-not-allowed border-white/10 opacity-60"
             : dragOver
@@ -818,7 +811,7 @@ function PhotoStep({
             {photos.map((p, i) => (
               <li
                 key={p.id}
-                className="relative aspect-[3/4] animate-step overflow-hidden rounded-md bg-brand-black"
+                className="relative aspect-[3/4] animate-step overflow-hidden rounded-tile bg-brand-black"
               >
                 <Image
                   src={p.url}
@@ -848,7 +841,7 @@ function PhotoStep({
             {Array.from({ length: processing }).map((_, i) => (
               <li
                 key={`p-${i}`}
-                className="relative grid aspect-[3/4] place-items-center overflow-hidden rounded-md bg-brand-black"
+                className="relative grid aspect-[3/4] place-items-center overflow-hidden rounded-tile bg-brand-black"
               >
                 <span className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-brand-yellow" />
                 <span className="sr-only">Obrađujem sliku</span>
@@ -889,13 +882,11 @@ function ReviewStep({
   return (
     <div>
       <p className="text-white/65">Provjeri odgovore prije slanja. Svaki dio možeš izmijeniti.</p>
-      <div className="mt-6 divide-y divide-brand-line rounded-md border border-brand-line">
+      <div className="mt-6 divide-y divide-brand-line rounded-tile border border-brand-line">
         {sections.map((s) => (
           <section key={s.step.id} className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="text-xs font-bold tracking-[0.16em] text-brand-yellow uppercase">
-                {s.step.title}
-              </h3>
+              <h3 className="eyebrow">{s.step.title}</h3>
               <button
                 type="button"
                 onClick={() => onEdit(s.index)}
@@ -918,9 +909,7 @@ function ReviewStep({
         ))}
         <section className="p-4 sm:p-5">
           <div className="flex items-center justify-between gap-4">
-            <h3 className="text-xs font-bold tracking-[0.16em] text-brand-yellow uppercase">
-              Slike ({photos.length})
-            </h3>
+            <h3 className="eyebrow">Slike ({photos.length})</h3>
             <button
               type="button"
               onClick={() => onEdit(photoStepIndex)}
@@ -1002,7 +991,7 @@ function CheckRow({
     <>
       <label
         htmlFor={id}
-        className={`mt-4 flex cursor-pointer gap-4 rounded-md border p-4 transition-colors first-of-type:mt-6 ${
+        className={`mt-4 flex cursor-pointer gap-4 rounded-tile border p-4 transition-colors first-of-type:mt-6 ${
           error
             ? "border-[#ff8a7a]/70 bg-[#ff8a7a]/5"
             : checked
@@ -1101,7 +1090,7 @@ function Success({
         {steps.map((s, i) => (
           <li
             key={s.title}
-            className="animate-step rounded-lg border border-brand-line bg-brand-surface p-5"
+            className="animate-step rounded-card border border-brand-line bg-brand-surface p-5"
             style={{ animationDelay: `${150 + i * 90}ms` }}
           >
             <span className="font-display text-3xl leading-none text-brand-yellow">0{i + 1}</span>
@@ -1114,18 +1103,10 @@ function Success({
         Vikendom ne radim. Prijave stigle u petak ili subotu obrađujem od ponedjeljka.
       </p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <Link
-          href="/"
-          className="inline-flex min-h-12 items-center rounded-md bg-brand-yellow px-6 font-semibold text-brand-black transition-colors hover:bg-[#f5c24a]"
-        >
+        <Link href="/" className="btn btn-yellow">
           Natrag na početnu
         </Link>
-        <a
-          href={instagram}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-12 items-center rounded-md border border-white/15 px-6 font-semibold text-white transition-colors hover:border-brand-yellow hover:text-brand-yellow"
-        >
+        <a href={instagram} target="_blank" rel="noopener noreferrer" className="btn btn-line">
           Prati me na Instagramu
         </a>
       </div>

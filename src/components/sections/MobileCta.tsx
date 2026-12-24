@@ -5,16 +5,16 @@ import { useEffect, useRef, useState } from "react";
 
 export function MobileCta() {
   const [show, setShow] = useState(false);
-  const state = useRef({ pastHero: false, inPackages: false, atEnd: false });
+  const state = useRef({ pastHero: false, inPackages: false, atEnd: false, inFooter: false });
 
   useEffect(() => {
     const update = () => {
       const s = state.current;
-      const next = s.pastHero && !s.inPackages && !s.atEnd;
+      const next = s.pastHero && !s.inPackages && !s.atEnd && !s.inFooter;
       setShow((prev) => (prev === next ? prev : next));
     };
-    const observe = (id: string, key: "inPackages" | "atEnd") => {
-      const el = document.getElementById(id);
+    const observe = (selector: string, key: "inPackages" | "atEnd" | "inFooter") => {
+      const el = document.querySelector(selector);
       if (!el) return null;
       const io = new IntersectionObserver(([e]) => {
         state.current[key] =
@@ -35,12 +35,14 @@ export function MobileCta() {
         )
       : null;
     if (hero && heroIo) heroIo.observe(hero);
-    const a = observe("suradnja", "inPackages");
-    const b = observe("kontakt", "atEnd");
+    const a = observe("#suradnja", "inPackages");
+    const b = observe("#kontakt", "atEnd");
+    const c = observe("body > footer", "inFooter");
     return () => {
       heroIo?.disconnect();
       a?.disconnect();
       b?.disconnect();
+      c?.disconnect();
     };
   }, []);
 
@@ -51,11 +53,7 @@ export function MobileCta() {
         show ? "translate-y-0" : "translate-y-full"
       }`}
     >
-      <Link
-        href="/#suradnja"
-        tabIndex={show ? 0 : -1}
-        className="flex min-h-12 items-center justify-center rounded-sm bg-brand-yellow text-[13px] font-bold tracking-[0.14em] text-brand-black uppercase"
-      >
+      <Link href="/#suradnja" tabIndex={show ? 0 : -1} className="btn btn-yellow w-full">
         Pogledaj pakete i cijene
       </Link>
     </div>

@@ -15,7 +15,7 @@ export async function FinalCta() {
     >
       <div className="mx-auto grid max-w-7xl lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative z-10 order-2 py-14 lg:order-1 lg:py-24">
-          <h2 className="font-display text-7xl leading-[0.84] sm:text-8xl lg:text-[clamp(6.5rem,10vw,9rem)]">
+          <h2 className="title">
             Spreman za
             <br />
             prvi korak?
@@ -23,23 +23,13 @@ export async function FinalCta() {
           <p className="mt-6 max-w-md text-lg font-medium text-brand-black/75 lg:max-w-sm xl:max-w-md">
             Odaberi paket, ispuni upitnik i javljam ti se na mail s dogovorom oko početka.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link
-              href="/#suradnja"
-              className="group inline-flex min-h-14 items-center gap-3 rounded-full bg-brand-black py-2 pr-2 pl-7 text-lg font-bold text-white transition-colors hover:bg-[#262626]"
-            >
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            <Link href="/#suradnja" className="btn btn-dark">
               Pogledaj pakete
-              <span className="grid size-10 place-items-center rounded-full bg-brand-yellow text-brand-black transition-transform duration-300 group-hover:translate-x-1">
-                <ArrowRightIcon className="size-5" />
-              </span>
+              <ArrowRightIcon className="btn-arrow" />
             </Link>
-            <a
-              href={chat.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-14 items-center gap-2.5 rounded-full border border-brand-black/25 px-6 text-lg font-semibold transition-colors hover:bg-brand-black hover:text-brand-yellow"
-            >
-              {wa ? <WhatsAppIcon className="size-5" /> : <InstagramIcon className="size-5" />}
+            <a href={chat.href} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
+              {wa ? <WhatsAppIcon /> : <InstagramIcon />}
               Pitaj me na {wa ? "WhatsAppu" : "Instagramu"}
             </a>
           </div>

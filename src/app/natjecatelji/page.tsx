@@ -26,12 +26,10 @@ export default async function CompetitorsPage() {
       <section className="px-5 pt-28 pb-10 lg:pt-40 lg:pb-14">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <h1 className="font-display text-[clamp(3.5rem,19vw,10rem)] leading-[0.86] lg:text-[clamp(7rem,12.4vw,10rem)]">
-              Natjecatelji
-            </h1>
+            <h1 className="title-page">Natjecatelji</h1>
             {athletes.medals && (
               <p className="flex items-end gap-4 lg:pb-2">
-                <span className="font-display text-[clamp(5rem,20vw,8.5rem)] leading-[0.78] text-brand-yellow">
+                <span className="font-display text-[clamp(4.5rem,18vw,7.25rem)] leading-[0.78]">
                   {athletes.medals}
                 </span>
                 <span className="max-w-[9.5rem] text-lg leading-tight font-semibold text-white/75">
@@ -52,17 +50,10 @@ export default async function CompetitorsPage() {
       />
       <section className="px-5 py-20 lg:py-28">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
-          <p className="font-display text-5xl leading-[0.9] sm:text-6xl lg:text-7xl">
-            Želiš na pozornicu?
-          </p>
-          <Link
-            href="/paketi/natjecateljske-pripreme"
-            className="group inline-flex min-h-14 items-center gap-3 rounded-full bg-brand-yellow py-2 pr-2 pl-7 text-lg font-bold text-brand-black transition-colors hover:bg-white"
-          >
+          <p className="title-md">Želiš na pozornicu?</p>
+          <Link href="/paketi/natjecateljske-pripreme" className="btn btn-yellow">
             Natjecateljske pripreme
-            <span className="grid size-10 place-items-center rounded-full bg-brand-black text-brand-yellow transition-transform duration-300 group-hover:translate-x-1">
-              <ArrowRightIcon className="size-5" />
-            </span>
+            <ArrowRightIcon className="btn-arrow" />
           </Link>
         </div>
       </section>

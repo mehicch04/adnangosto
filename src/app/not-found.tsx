@@ -14,10 +14,7 @@ export default function NotFound() {
         <p className="mx-auto mt-4 max-w-sm text-white/65">
           Link je možda pogrešan ili stranica više ne postoji.
         </p>
-        <Link
-          href="/"
-          className="mt-8 inline-flex min-h-12 items-center rounded-sm bg-brand-yellow px-7 text-[13px] font-bold tracking-[0.14em] text-brand-black uppercase transition-colors hover:bg-white"
-        >
+        <Link href="/" className="btn btn-yellow mt-8">
           Natrag na početnu
         </Link>
       </div>

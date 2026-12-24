@@ -76,7 +76,7 @@ export async function Hero() {
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/50 to-transparent" />
       </div>
 
-      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-7xl flex-col justify-end px-5 pt-[50svh] pb-10 lg:pt-28 lg:pb-12">
+      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[82.5rem] flex-col justify-end px-5 pt-[50svh] pb-10 lg:pt-28 lg:pb-12">
         <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
           <div className="max-w-xl">
             <h1 className="font-display text-[clamp(3.25rem,min(11vw,12.5svh),6.5rem)] leading-[0.86]">
@@ -106,26 +106,21 @@ export async function Hero() {
               {t.subtitle}
             </p>
             <div className="fade-up hero-anim mt-7 flex items-center gap-3" style={delay(0.9)}>
-              <a
-                href={hero.primaryCta.href}
-                className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-brand-yellow pr-1.5 pl-5 text-[15px] font-bold text-brand-black transition-colors hover:bg-white"
-              >
+              <a href={hero.primaryCta.href} className="btn btn-yellow">
                 {hero.primaryCta.label}
-                <span className="grid size-9 place-items-center rounded-full bg-brand-black text-brand-yellow transition-transform duration-300 group-hover:translate-x-0.5">
-                  <ArrowRightIcon className="size-4" />
-                </span>
+                <ArrowRightIcon className="btn-arrow" />
               </a>
               <a
                 href={chat.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Pitaj me na ${wa ? "WhatsAppu" : "Instagramu"}`}
-                className="group inline-flex h-12 items-center gap-2 rounded-full border border-white/20 bg-black/40 px-3.5 text-[15px] font-semibold text-white/85 backdrop-blur transition-colors hover:border-white/50 hover:text-white sm:px-5"
+                className="btn btn-line bg-black/40 hover:bg-white max-sm:px-3.5"
               >
                 {wa ? (
-                  <WhatsAppIcon className="size-5 text-[#25D366]" />
+                  <WhatsAppIcon className="text-[#25D366]" />
                 ) : (
-                  <InstagramIcon className="size-5 text-brand-yellow" />
+                  <InstagramIcon className="text-brand-yellow" />
                 )}
                 <span className="hidden sm:inline">Pitaj me</span>
               </a>

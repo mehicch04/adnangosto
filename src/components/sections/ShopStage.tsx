@@ -110,11 +110,11 @@ export function ShopStage({
       type="button"
       onClick={() => stage.current?.turn(by)}
       aria-label={by > 0 ? "Sljedeći proizvod" : "Prethodni proizvod"}
-      className={`grid size-13 place-items-center rounded-full border-[1.5px] border-brand-black bg-brand-paper transition-[background-color,color,opacity] duration-300 hover:bg-brand-black hover:text-brand-yellow lg:size-14 ${
+      className={`btn-round bg-brand-paper hover:bg-brand-black ${
         live ? "pointer-events-auto" : "pointer-events-none opacity-0"
       }`}
     >
-      <ArrowRightIcon className={`size-5 ${by > 0 ? "" : "rotate-180"}`} />
+      <ArrowRightIcon className={by > 0 ? "" : "rotate-180"} />
     </button>
   );
 
@@ -144,14 +144,14 @@ export function ShopStage({
         />
       </div>
 
-      <div className="mx-auto grid max-w-[1440px] items-center gap-y-5 px-5 lg:grid-cols-[1fr_auto_1fr] xl:px-10">
-        <div className="pointer-events-none relative z-10 flex justify-between max-lg:-mt-15 lg:justify-start lg:gap-2.5">
+      <div className="mx-auto grid max-w-[82.5rem] items-center gap-y-5 px-5 lg:grid-cols-[1fr_auto_1fr]">
+        <div className="pointer-events-none relative z-10 flex justify-between max-lg:-mt-14 lg:justify-start lg:gap-2.5">
           {button(-1)}
           {button(1)}
         </div>
         <p
           aria-live="polite"
-          className="relative overflow-hidden text-center font-display text-[clamp(2.5rem,12vw,3.5rem)] leading-none whitespace-nowrap lg:text-[3.75rem]"
+          className="relative overflow-hidden text-center font-display text-[clamp(2.25rem,10.5vw,3.25rem)] leading-none whitespace-nowrap lg:text-[3.5rem]"
         >
           {previous && (
             <span key={`${previous.id}-${view.now}`} aria-hidden="true" className="shelf-out">
@@ -171,7 +171,7 @@ export function ShopStage({
             {product.name}
           </a>
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-end">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 lg:justify-end">
           {children}
         </div>
       </div>

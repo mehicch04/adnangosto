@@ -31,15 +31,10 @@ export default async function PricingPage() {
   ]);
   return (
     <PageShell>
-      <section className="px-5 pt-32 pb-12 lg:pt-44 lg:pb-16">
+      <section className="px-5 pt-28 pb-10 lg:pt-40 lg:pb-14">
         <div className="mx-auto max-w-7xl">
-          <p className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-brand-yellow uppercase">
-            <span className="h-0.5 w-8 bg-brand-yellow" />
-            Sve usluge na jednom mjestu
-          </p>
-          <h1 className="mt-5 animate-rise font-display text-[clamp(4.5rem,14vw,10rem)] leading-[0.82]">
-            Cjenik
-          </h1>
+          <p className="eyebrow">Sve usluge na jednom mjestu</p>
+          <h1 className="title-page mt-2 animate-rise">Cjenik</h1>
           <p className="mt-6 max-w-xl text-lg text-white/70">
             Online paketi biraju se putem prijave na stranici. Za konzultacije, treninge uživo i
             seminare javi mi se izravno pa dogovaramo termin.
@@ -51,7 +46,7 @@ export default async function PricingPage() {
         aria-label="Kategorije cjenika"
         className="sticky top-[72px] z-20 border-y border-brand-line bg-brand-black/95 lg:top-20"
       >
-        <ul className="mx-auto flex max-w-7xl [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-3">
+        <ul className="mx-auto flex max-w-[82.5rem] gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none]">
           {priceList.map((g) => (
             <li key={g.id} className="shrink-0">
               <a
@@ -79,18 +74,15 @@ export default async function PricingPage() {
                 <div>
                   <h2
                     id={`${group.id}-naslov`}
-                    className="font-display text-5xl leading-none sm:text-6xl"
+                    className="font-display text-5xl leading-[0.9] sm:text-6xl"
                   >
                     {group.title}
                   </h2>
                   <p className="mt-4 max-w-sm text-white/60">{group.text}</p>
                   {!online && (
-                    <a
-                      href={mailto(`Upit: ${group.title}`)}
-                      className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-md border border-white/15 px-5 font-semibold transition-colors hover:border-brand-yellow hover:text-brand-yellow"
-                    >
+                    <a href={mailto(`Upit: ${group.title}`)} className="btn btn-line mt-6">
                       Dogovori termin
-                      <ArrowRightIcon />
+                      <ArrowRightIcon className="btn-arrow" />
                     </a>
                   )}
                 </div>
@@ -104,7 +96,7 @@ export default async function PricingPage() {
                             <span className="mt-1 block text-sm text-white/55">{item.detail}</span>
                           )}
                         </span>
-                        <span className="flex shrink-0 items-center gap-4">
+                        <span className="flex shrink-0 items-center gap-2.5 sm:gap-4">
                           <span className="text-right">
                             <span className="block font-display text-3xl leading-none whitespace-nowrap sm:text-4xl">
                               {item.price}
@@ -114,7 +106,7 @@ export default async function PricingPage() {
                                 {item.unit}
                               </span>
                             )}
-                            <span className="mt-1 block text-[11px] whitespace-nowrap text-white/60">
+                            <span className="mt-1 ml-auto block text-[11px] text-white/60 max-[359px]:max-w-24 min-[360px]:whitespace-nowrap">
                               {PRICE_ANCHOR_LABEL}: {item.anchor ?? item.price}
                             </span>
                           </span>
@@ -129,12 +121,12 @@ export default async function PricingPage() {
                         {item.href ? (
                           <Link
                             href={item.href}
-                            className="group flex items-center justify-between gap-6 py-5 transition-colors hover:bg-brand-surface/60 sm:px-4"
+                            className="group flex items-center justify-between gap-4 py-5 transition-colors hover:bg-brand-surface/60 sm:gap-6 sm:px-4"
                           >
                             {body}
                           </Link>
                         ) : (
-                          <div className="flex items-center justify-between gap-6 py-5 sm:px-4">
+                          <div className="flex items-center justify-between gap-4 py-5 sm:gap-6 sm:px-4">
                             {body}
                           </div>
                         )}
@@ -146,7 +138,7 @@ export default async function PricingPage() {
             );
           })}
 
-          <div className="grid gap-4 rounded-lg border border-brand-line bg-brand-surface p-6 sm:p-8 lg:grid-cols-3 lg:gap-10">
+          <div className="grid gap-4 rounded-card border border-brand-line bg-brand-surface p-6 sm:p-8 lg:grid-cols-3 lg:gap-10">
             <div>
               <h2 className="font-display text-3xl leading-none text-brand-yellow">Valuta</h2>
               <p className="mt-3 text-white/70">Sve cijene su izražene u eurima i uključuju PDV.</p>
@@ -165,7 +157,7 @@ export default async function PricingPage() {
             </div>
           </div>
 
-          <div className="mt-4 rounded-lg border border-brand-line p-6 sm:p-8">
+          <div className="mt-4 rounded-card border border-brand-line p-6 sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="font-display text-3xl leading-none">Strojno čitljiv cjenik</h2>
@@ -174,12 +166,9 @@ export default async function PricingPage() {
                   objavi čim se neka cijena promijeni, a prethodne ostaju dostupne 30 dana.
                 </p>
               </div>
-              <a
-                href="/cjenik.csv"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-yellow px-5 text-sm font-bold text-brand-black transition-colors hover:bg-white"
-              >
+              <a href="/cjenik.csv" className="btn btn-yellow">
                 Aktualni cjenik (CSV)
-                <ArrowRightIcon className="size-4" />
+                <ArrowRightIcon className="btn-arrow" />
               </a>
             </div>
             {publications.length > 0 && (
@@ -188,7 +177,7 @@ export default async function PricingPage() {
                   <li key={p.number}>
                     <a
                       href={`/cjenik/${csvFileName(p)}`}
-                      className="flex min-h-10 items-center justify-between gap-3 rounded-md border border-white/15 px-3 py-2 text-white/70 transition-colors hover:border-white/40 hover:text-white"
+                      className="flex min-h-10 items-center justify-between gap-3 rounded-tile border border-white/15 px-4 py-2 text-white/70 transition-colors hover:border-white/40 hover:text-white"
                     >
                       <span className="tabular-nums">
                         Objavljeno {publishedLabel(p.publishedAt)}

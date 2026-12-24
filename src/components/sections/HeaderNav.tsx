@@ -205,7 +205,7 @@ export function HeaderNav({
 
   const packagesActive = pathname.startsWith("/paketi") || pathname === "/cjenik";
   const linkClass = (on: boolean) =>
-    `relative inline-flex items-center text-[13px] font-bold tracking-[0.08em] whitespace-nowrap uppercase xl:tracking-[0.16em] transition-colors duration-300 ${
+    `relative inline-flex items-center text-[15px] font-semibold whitespace-nowrap transition-colors duration-300 ${
       on ? "text-white" : "text-white/70 hover:text-white"
     }`;
 
@@ -227,7 +227,7 @@ export function HeaderNav({
             href="/"
             aria-label="Adnan Gosto, početna"
             onClick={goHome}
-            className="group flex shrink-0 items-center bg-brand-yellow pr-12 pl-5 [clip-path:polygon(0_0,100%_0,calc(100%-28px)_100%,0_100%)] lg:pr-20 lg:pl-[max(1.25rem,calc((100vw-80rem)/2+1.25rem))] lg:[clip-path:polygon(0_0,100%_0,calc(100%-40px)_100%,0_100%)]"
+            className="group flex shrink-0 items-center bg-brand-yellow pr-12 pl-5 [clip-path:polygon(0_0,100%_0,calc(100%-28px)_100%,0_100%)] lg:pr-20 lg:pl-[max(1.25rem,calc((100vw-82.5rem)/2+1.25rem))] lg:[clip-path:polygon(0_0,100%_0,calc(100%-40px)_100%,0_100%)]"
           >
             <Image
               src="/images/logo-ga.png"
@@ -307,7 +307,7 @@ export function HeaderNav({
               <Link
                 href="/cjenik"
                 onClick={close}
-                className={`hidden px-3 text-[13px] font-bold tracking-[0.16em] uppercase transition-colors duration-300 xl:inline-flex ${pathname === "/cjenik" ? "text-white" : "text-white/70 hover:text-white"}`}
+                className={`hidden px-3 text-[15px] font-semibold transition-colors duration-300 xl:inline-flex ${pathname === "/cjenik" ? "text-white" : "text-white/70 hover:text-white"}`}
               >
                 Cjenik
               </Link>
@@ -323,16 +323,10 @@ export function HeaderNav({
               <Link
                 href="/#suradnja"
                 onClick={close}
-                className="group relative inline-flex h-11 items-center gap-2.5 overflow-hidden bg-white px-4 text-[12px] font-bold tracking-[0.16em] whitespace-nowrap text-brand-black uppercase sm:px-5 sm:text-[13px] lg:h-12 lg:px-6"
+                className="btn btn-sm btn-white mr-0.5 max-sm:px-4"
               >
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 origin-left scale-x-0 bg-brand-yellow transition-transform duration-500 ${ease} group-hover:scale-x-100`}
-                />
-                <span className="relative">Pokreni se</span>
-                <ArrowRightIcon
-                  className={`relative size-4 transition-transform duration-500 ${ease} group-hover:translate-x-1`}
-                />
+                Pokreni se
+                <ArrowRightIcon className="btn-arrow" />
               </Link>
               <button
                 type="button"
@@ -340,7 +334,7 @@ export function HeaderNav({
                 aria-expanded={sheet}
                 aria-controls="mobilni-meni"
                 onClick={() => setSheet(true)}
-                className="grid size-11 place-items-center border border-white/15 text-white transition-colors hover:border-white/40 lg:hidden"
+                className="grid size-11 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-white/40 lg:hidden"
               >
                 <span className="flex w-5 flex-col gap-1.5">
                   <span className="h-0.5 w-5 bg-white" />
@@ -362,7 +356,7 @@ export function HeaderNav({
             className={`absolute inset-x-0 top-full hidden px-5 pt-3 lg:block ${panel ? "visible" : "invisible"}`}
           >
             <div
-              className={`mx-auto w-[min(64rem,100%)] origin-top overflow-hidden rounded-3xl border border-white/10 bg-brand-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] transition-[opacity,transform] duration-500 ${ease} motion-reduce:transition-none ${
+              className={`mx-auto w-[min(64rem,100%)] origin-top overflow-hidden rounded-card border border-white/10 bg-brand-surface shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] transition-[opacity,transform] duration-500 ${ease} motion-reduce:transition-none ${
                 panel
                   ? "translate-y-0 scale-100 opacity-100"
                   : "-translate-y-2 scale-[0.985] opacity-0"
@@ -390,7 +384,7 @@ export function HeaderNav({
                         >
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block text-[11px] font-bold tracking-[0.14em] uppercase transition-colors duration-300 ${on ? "text-brand-yellow" : "text-white/55"}`}
+                              className={`block text-[13px] font-semibold transition-colors duration-300 ${on ? "text-brand-yellow" : "text-white/55"}`}
                             >
                               {p.tag}
                             </span>
@@ -431,9 +425,7 @@ export function HeaderNav({
                     className="fade-up relative flex h-full max-w-lg flex-col p-8"
                     style={{ ["--d" as string]: "0s" }}
                   >
-                    <p className="text-xs font-bold tracking-[0.16em] text-brand-yellow uppercase">
-                      {current.tag}
-                    </p>
+                    <p className="eyebrow">{current.tag}</p>
                     <p className="mt-3 font-display text-6xl leading-[0.88] text-white">
                       {current.name}
                     </p>
@@ -452,17 +444,15 @@ export function HeaderNav({
                       <Link
                         href={`/prijava/${current.slug}`}
                         onClick={close}
-                        className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand-yellow px-5 text-[14px] font-bold whitespace-nowrap text-brand-black transition-colors duration-300 hover:bg-white"
+                        className="btn btn-sm btn-yellow"
                       >
                         Prijavi se
-                        <ArrowRightIcon
-                          className={`size-4 transition-transform duration-500 ${ease} group-hover:translate-x-1`}
-                        />
+                        <ArrowRightIcon className="btn-arrow" />
                       </Link>
                       <Link
                         href={`/paketi/${current.slug}`}
                         onClick={close}
-                        className="inline-flex h-11 shrink-0 items-center rounded-full border border-white/20 px-5 text-[14px] font-semibold whitespace-nowrap text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-brand-black"
+                        className="btn btn-sm btn-line"
                       >
                         Detalji paketa
                       </Link>
@@ -526,7 +516,7 @@ export function HeaderNav({
             onClick={() => setSheet(false)}
             className="fade-in absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
-          <div className="sheet-up absolute inset-x-0 bottom-0 max-h-[88svh] overflow-y-auto rounded-t-[28px] bg-brand-surface px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="sheet-up absolute inset-x-0 bottom-0 max-h-[88svh] overflow-y-auto rounded-t-card bg-brand-surface px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
             <ul className="grid grid-cols-2 gap-x-4">
               {mobileLinks.map((l, i) => (
@@ -561,9 +551,7 @@ export function HeaderNav({
                 <ArrowRightIcon className="size-4 -rotate-45 text-brand-yellow" />
               </a>
             )}
-            <p className="mt-5 text-xs font-bold tracking-[0.16em] text-white/45 uppercase">
-              Paketi
-            </p>
+            <p className="mt-5 text-sm font-semibold text-white/55">Paketi</p>
             <ul className="mt-2 divide-y divide-white/10 rounded-2xl bg-brand-black/60">
               {packages.map((p) => (
                 <li key={p.slug}>
@@ -581,25 +569,17 @@ export function HeaderNav({
                 </li>
               ))}
             </ul>
-            <div className="mt-5 grid grid-cols-2 gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
               <a
                 href={chat.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex min-h-14 items-center justify-center gap-2 border font-semibold ${
-                  chat.kind === "whatsapp"
-                    ? "border-[#25D366]/40 text-[#25D366]"
-                    : "border-white/20 text-white"
-                }`}
+                className="btn btn-line"
               >
                 <ChatIcon chat={chat} />
                 {chat.label}
               </a>
-              <Link
-                href="/#suradnja"
-                onClick={close}
-                className="inline-flex min-h-14 items-center justify-center bg-brand-yellow text-[13px] font-bold tracking-[0.16em] text-brand-black uppercase"
-              >
+              <Link href="/#suradnja" onClick={close} className="btn btn-yellow">
                 Pokreni se
               </Link>
             </div>

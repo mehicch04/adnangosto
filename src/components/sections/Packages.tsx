@@ -24,14 +24,11 @@ export async function Packages() {
     <section
       id="suradnja"
       aria-labelledby="suradnja-naslov"
-      className="scroll-mt-16 bg-brand-black py-20 text-white lg:py-24"
+      className="scroll-mt-16 bg-brand-black py-20 text-white lg:py-28"
     >
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-5 xl:px-10">
+      <div className="mx-auto max-w-[82.5rem] px-3 sm:px-5">
         <div className="mb-7 grid gap-4 px-2 sm:px-0 lg:mb-9 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-16">
-          <h2
-            id="suradnja-naslov"
-            className="font-display text-[clamp(3.75rem,17.5vw,6rem)] leading-[0.86] lg:text-[clamp(6rem,8.6vw,7.75rem)]"
-          >
+          <h2 id="suradnja-naslov" className="title">
             Odaberi kako radimo
           </h2>
           <p className="max-w-xs text-lg leading-snug text-white/70 lg:justify-self-end lg:pb-2">

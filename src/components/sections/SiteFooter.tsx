@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { InstagramIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, ArrowUpIcon, InstagramIcon } from "@/components/ui/icons";
 import { business, site } from "@/content/site";
 import { contactLink } from "@/lib/contact";
 import { getTexts } from "@/lib/content/texts";
@@ -19,26 +19,10 @@ export async function SiteFooter() {
   const [chat, { terms, shop }] = await Promise.all([contactLink(), getTexts()]);
   const packages = await getPackages();
   return (
-    <footer className="relative isolate overflow-hidden border-t border-brand-line bg-brand-black">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1000 170"
-        preserveAspectRatio="xMidYMax meet"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full select-none"
-      >
-        <text
-          x="500"
-          y="188"
-          textAnchor="middle"
-          fill="#161616"
-          style={{ fontFamily: "var(--font-display)", fontSize: 232 }}
-        >
-          GOSTO ADNAN
-        </text>
-      </svg>
-      <div className="mx-auto max-w-7xl px-5 pt-20 pb-[14vw] lg:pt-28 lg:pb-[12vw]">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
-          <div>
+    <footer className="border-t border-brand-line bg-brand-black">
+      <div className="mx-auto max-w-[82.5rem] px-5 pt-14 lg:pt-20">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-11 sm:grid-cols-[1fr_1fr_auto] lg:grid-cols-[1.7fr_1fr_1.1fr_auto] lg:gap-8">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Image
               src="/images/logo-ga.png"
               alt="Gosto Adnan"
@@ -46,26 +30,32 @@ export async function SiteFooter() {
               height={70}
               className="h-14 w-auto"
             />
-            <p className="mt-6 max-w-xs text-brand-muted">
+            <p className="mt-5 max-w-sm text-brand-muted">
               IFBB Pro i trener natjecatelja. Coaching, priprema za natjecanja i edukacija za
               trenere, uživo i online.
             </p>
-            <a
-              href={site.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-sm border border-white/15 px-5 font-semibold transition-colors hover:border-brand-yellow hover:text-brand-yellow"
-            >
-              <InstagramIcon />
-              {site.instagramHandle}
-            </a>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Link href="/#suradnja" className="btn btn-yellow">
+                Prijavi se
+                <ArrowRightIcon className="btn-arrow" />
+              </Link>
+              <a
+                href={site.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-line max-sm:px-4"
+              >
+                <InstagramIcon />
+                {site.instagramHandle}
+              </a>
+            </div>
           </div>
 
           <nav aria-label="Stranice">
-            <h2 className="font-display text-3xl leading-none tracking-wide text-brand-yellow">
+            <h2 className="font-display text-[1.75rem] leading-none tracking-wide text-brand-yellow">
               Stranice
             </h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-2.5">
               {pages.map((p) => (
                 <li key={p.href}>
                   <Link href={p.href} className="text-white/75 transition-colors hover:text-white">
@@ -89,10 +79,10 @@ export async function SiteFooter() {
           </nav>
 
           <nav aria-label="Suradnja">
-            <h2 className="font-display text-3xl leading-none tracking-wide text-brand-yellow">
+            <h2 className="font-display text-[1.75rem] leading-none tracking-wide text-brand-yellow">
               Paketi
             </h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-2.5">
               {packages.map((p) => (
                 <li key={p.slug}>
                   <Link
@@ -106,11 +96,11 @@ export async function SiteFooter() {
             </ul>
           </nav>
 
-          <div>
-            <h2 className="font-display text-3xl leading-none tracking-wide text-brand-yellow">
+          <div className="max-sm:col-span-2">
+            <h2 className="font-display text-[1.75rem] leading-none tracking-wide text-brand-yellow">
               Kontakt
             </h2>
-            <ul className="mt-5 space-y-3 text-white/75">
+            <ul className="mt-4 space-y-2.5 text-white/75">
               <li>
                 <a
                   href={`mailto:${site.email}`}
@@ -135,7 +125,7 @@ export async function SiteFooter() {
                 </a>
               </li>
             </ul>
-            <address className="mt-6 text-sm leading-relaxed text-brand-muted not-italic">
+            <address className="mt-5 text-sm leading-relaxed text-brand-muted not-italic">
               {business.name}
               <br />
               {business.street}, {business.city}
@@ -146,17 +136,11 @@ export async function SiteFooter() {
                 </>
               )}
             </address>
-            <Link
-              href="/#suradnja"
-              className="mt-8 inline-flex min-h-12 items-center rounded-sm bg-brand-yellow px-6 text-[13px] font-bold tracking-[0.14em] text-brand-black uppercase transition-colors hover:bg-white"
-            >
-              Prijavi se
-            </Link>
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col gap-4 border-t border-brand-line py-6 text-sm text-brand-muted sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-5 border-t border-brand-line py-6 text-sm text-brand-muted lg:mt-16 lg:grid-cols-[1fr_auto_auto]">
+          <p className="flex flex-wrap gap-x-5 gap-y-2 max-lg:col-span-2">
             <span>
               © {new Date().getFullYear()} {site.name}. Sva prava zadržana.
             </span>
@@ -173,13 +157,20 @@ export async function SiteFooter() {
             href="https://mehiccdev.com"
             target="_blank"
             rel="noopener"
-            className="group inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase transition-colors hover:text-white"
+            className="group inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tracking-[0.1em] uppercase transition-colors hover:text-white sm:tracking-[0.14em]"
           >
             Designed &amp; powered by
             <span className="inline-flex items-center gap-1.5 font-bold text-white">
               <span className="size-1.5 rounded-full bg-brand-yellow transition-transform duration-300 group-hover:scale-150" />
               mehiccdev
             </span>
+          </a>
+          <a
+            href="#top"
+            aria-label="Natrag na vrh stranice"
+            className="btn-round border-white/28 text-white hover:border-brand-yellow hover:bg-brand-yellow hover:text-brand-black"
+          >
+            <ArrowUpIcon />
           </a>
         </div>
       </div>

@@ -10,11 +10,11 @@ export async function Faq() {
   return (
     <section
       id="pitanja"
-      className="scroll-mt-24 bg-brand-paper px-5 py-24 text-brand-black lg:py-32"
+      className="scroll-mt-24 bg-brand-paper px-5 py-20 text-brand-black lg:py-28"
     >
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 className="font-display text-6xl leading-[0.88] sm:text-7xl lg:text-[7.5rem]">
+          <h2 className="title">
             Česta
             <br />
             pitanja
@@ -23,7 +23,7 @@ export async function Faq() {
             Odgovori na ono što me ljudi najčešće pitaju prije prve prijave.
           </p>
         </div>
-        <div className="border-t-2 border-brand-black">
+        <div className="border-t border-brand-black">
           {faq.map((item) => (
             <details key={item.q} className="faq-item group border-b border-brand-paper-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-7 [&::-webkit-details-marker]:hidden">
@@ -38,7 +38,7 @@ export async function Faq() {
               <p className="faq-body max-w-2xl pb-8 text-brand-ink-muted">{item.a}</p>
             </details>
           ))}
-          <div className="mt-10 flex flex-col gap-4 rounded-lg bg-brand-black p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="mt-10 flex flex-col gap-4 rounded-card bg-brand-black p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
               <p className="font-display text-3xl leading-none">Nisi našao odgovor?</p>
               <p className="mt-2 text-white/65">Piši mi izravno, odgovaram radnim danima.</p>
@@ -47,11 +47,7 @@ export async function Faq() {
               href={chat.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 rounded-md px-6 font-bold text-brand-black transition-colors ${
-                chat.kind === "whatsapp"
-                  ? "bg-[#25D366] hover:bg-[#3ae07a]"
-                  : "bg-brand-yellow hover:bg-white"
-              }`}
+              className="btn btn-yellow self-start sm:self-auto"
             >
               {chat.kind === "whatsapp" ? <WhatsAppIcon /> : <InstagramIcon />}
               {chat.kind === "whatsapp" ? "Pitaj na WhatsAppu" : "Pitaj na Instagramu"}

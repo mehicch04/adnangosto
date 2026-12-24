@@ -228,10 +228,10 @@ const visualsList: ReactNode[] = [
 
 export function Process() {
   return (
-    <section id="kako-radimo" className="scroll-mt-24 px-5 py-24 lg:py-32">
+    <section id="kako-radimo" className="scroll-mt-24 px-5 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <h2 className="font-display text-6xl leading-[0.88] sm:text-7xl lg:text-[7rem]">
+          <h2 className="title">
             Od prijave do <span className="text-brand-yellow">plana</span>
           </h2>
           <div className="max-w-sm lg:pb-3">

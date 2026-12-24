@@ -7,8 +7,7 @@ import { smallSrc } from "@/lib/media";
 
 const SPEED = 0.034;
 
-const nav =
-  "grid size-14 place-items-center rounded-full border-2 border-brand-black transition-colors hover:bg-brand-black hover:text-white";
+const nav = "btn-round";
 
 export function TransformationsSlider({ items }: { items: GalleryClient[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -178,7 +177,7 @@ export function TransformationsSlider({ items }: { items: GalleryClient[] }) {
                   aria-label={`${c.alt} ${i + 1}, ${photosLabel(c.photos.length)}`}
                   className="group block w-full text-left"
                 >
-                  <span className="relative block aspect-square overflow-hidden rounded-xl bg-brand-paper-line">
+                  <span className="relative block aspect-square overflow-hidden rounded-tile bg-brand-paper-line">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={smallSrc(c.photos[0])}
@@ -215,7 +214,7 @@ export function TransformationsSlider({ items }: { items: GalleryClient[] }) {
           )}
         </ul>
       </div>
-      <div className="mx-auto mt-6 flex max-w-7xl gap-2 px-5">
+      <div className="mx-auto mt-6 flex max-w-[82.5rem] gap-2.5 px-5">
         <button type="button" onClick={() => slide(-1)} aria-label="Natrag" className={nav}>
           <Arrow dir="left" />
         </button>
