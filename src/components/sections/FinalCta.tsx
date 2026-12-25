@@ -61,13 +61,13 @@ export async function FinalCta({
           />
           <div className="absolute -inset-x-5 bottom-0 [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] lg:contents">
             <Image
-              src="/images/cta-adnan-cut.webp"
+              src="/images/cta-adnan-izrez.webp"
               alt="Adnan Gosto"
               width={1400}
               height={1269}
               quality={90}
               sizes="(min-width: 1024px) 60vw, 125vw"
-              className="relative left-1/2 h-auto w-[112%] max-w-[29.5rem] -translate-x-[46%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)] lg:absolute lg:-right-[34%] lg:bottom-0 lg:left-auto lg:h-[114%] lg:w-auto lg:max-w-none lg:translate-x-0 xl:-right-[18%] xl:h-[122%]"
+              className="relative left-1/2 h-auto w-[112%] max-w-[29.5rem] -translate-x-[46%] lg:absolute lg:-right-[34%] lg:bottom-0 lg:left-auto lg:h-[114%] lg:w-auto lg:max-w-none lg:translate-x-0 xl:-right-[18%] xl:h-[122%]"
             />
           </div>
         </div>

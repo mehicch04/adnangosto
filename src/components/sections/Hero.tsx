@@ -46,6 +46,10 @@ export async function Hero() {
           </picture>
           <div
             aria-hidden="true"
+            className="absolute bottom-0 left-[calc(max(0px,50%-41.25rem)-10.75rem)] hidden h-[36rem] w-[54rem] bg-[radial-gradient(closest-side,rgba(10,10,10,0.94)_35%,rgba(10,10,10,0.78)_60%,rgba(10,10,10,0.3)_84%,transparent)] lg:block"
+          />
+          <div
+            aria-hidden="true"
             className="hero-depth absolute inset-x-0 top-[100px] lg:top-[128px]"
           >
             <p className="text-center font-display text-[42vw] leading-[0.8] tracking-[-0.01em] text-brand-yellow select-none lg:pl-[16%] lg:text-[28vw]">
@@ -56,6 +60,10 @@ export async function Hero() {
               ))}
             </p>
           </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 hidden h-[26rem] bg-gradient-to-t from-brand-black/85 from-82% to-transparent lg:block"
+          />
           <picture>
             <source media="(min-width: 1024px)" srcSet={layers.front.wide} />
             <img
@@ -100,7 +108,7 @@ export async function Hero() {
               </p>
             )}
             <p
-              className="fade-up hero-anim mt-4 max-w-lg text-[17px] leading-[1.55] text-white/80"
+              className="fade-up hero-anim mt-4 max-w-[30rem] text-[17px] leading-[1.55] font-medium text-white lg:max-w-[26rem] lg:text-lg lg:leading-[1.5] xl:max-w-[30rem]"
               style={delay(0.8)}
             >
               {t.subtitle}
