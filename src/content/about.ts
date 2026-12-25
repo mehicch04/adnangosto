@@ -35,6 +35,30 @@ export const careerStats = [
   { value: "4×", label: "zaredom apsolutni prvak BiH" },
 ];
 
+export const careerSteps = [
+  {
+    year: "2012",
+    name: "Prvak BiH",
+    line: "Apsolutni prvak države, i tako četiri godine zaredom.",
+  },
+  { year: "2016", name: "Prvak Balkana", line: "Treći 2012., drugi 2014. i na kraju prvi." },
+  {
+    year: "2018",
+    name: "Elite Pro",
+    line: "Osvojena Elite Pro Card i prvi nastup među profesionalcima.",
+  },
+  {
+    year: "2021",
+    name: "IFBB Pro Card",
+    line: "Apsolutna pobjeda na Fit Paradeu u Budimpešti.",
+  },
+  {
+    year: "2022",
+    name: "Open Pro",
+    line: "Prvi i jedini profesionalac iz BiH u open kategoriji.",
+  },
+];
+
 export const resultsByYear: { year: string; highlight?: string; results: Result[] }[] = [
   {
     year: "2022",
