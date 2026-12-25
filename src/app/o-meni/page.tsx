@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 import { FinalCta } from "@/components/sections/FinalCta";
-import { Marquee } from "@/components/sections/Marquee";
 import { AboutHero } from "@/components/about/AboutHero";
+import { TrainWithMe } from "@/components/about/TrainWithMe";
 import { Story } from "@/components/about/Story";
 import { StageBand } from "@/components/about/StageBand";
 import { CareerResults } from "@/components/about/CareerResults";
@@ -30,7 +30,7 @@ export default async function AboutPage() {
       <SiteHeader />
       <main>
         <AboutHero />
-        <Marquee />
+        <TrainWithMe />
         <Story />
         <StageBand />
         <CareerResults />
