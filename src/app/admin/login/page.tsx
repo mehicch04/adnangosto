@@ -9,46 +9,35 @@ export const metadata: Metadata = {
 
 export default function AdminLoginPage() {
   return (
-    <main className="grid min-h-[100svh] bg-[#0b0b0b] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="flex flex-col px-6 py-8 sm:px-10 lg:px-16">
-        <Image
-          src="/images/logo-ga.png"
-          alt="Gosto Adnan"
-          width={129}
-          height={70}
-          priority
-          className="h-10 w-auto self-start"
-        />
-        <div className="my-auto w-full max-w-sm py-16">
-          <h1 className="font-display text-6xl leading-none tracking-wide">Panel</h1>
-          <p className="mt-3 text-[15px] text-white/55">
-            Prijave, paketi, transformacije i tekstovi sajta na jednom mjestu.
-          </p>
+    <main className="grid min-h-[100svh] bg-brand-paper text-brand-black [color-scheme:light] lg:grid-cols-2">
+      <div className="flex flex-col">
+        <div className="flex h-16 bg-brand-black lg:h-20">
+          <div className="flex items-center bg-brand-yellow pr-12 pl-6 [clip-path:polygon(0_0,100%_0,calc(100%-28px)_100%,0_100%)] sm:pl-12 lg:pl-20">
+            <Image
+              src="/images/logo-ga.png"
+              alt="Gosto Adnan"
+              width={129}
+              height={70}
+              priority
+              className="h-9 w-auto brightness-0"
+            />
+          </div>
+        </div>
+        <div className="my-auto w-full max-w-md px-6 py-14 sm:box-content sm:px-12 lg:px-20">
+          <h1 className="font-display text-7xl leading-[0.92]">Dobro došao</h1>
+          <p className="mt-3 text-[17px] text-brand-ink-muted">Uđi u svoj panel.</p>
           <LoginForm />
         </div>
-        <p className="text-xs text-white/30">adnangosto.com</p>
       </div>
-      <div className="relative hidden overflow-hidden lg:block">
+      <div className="relative hidden bg-brand-black lg:block">
         <Image
-          src="/images/om-ledja-krov.jpg"
+          src="/images/om-sprava.webp"
           alt=""
           fill
           priority
-          sizes="55vw"
-          className="object-cover object-[50%_25%] grayscale"
+          sizes="50vw"
+          className="object-cover object-[42%_30%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0b] via-[#0b0b0b]/30 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b]/90 via-transparent to-transparent" />
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-0 right-[14%] w-24 bg-brand-yellow"
-          style={{ clipPath: "polygon(70% 0, 100% 0, 30% 100%, 0 100%)" }}
-        />
-        <p className="absolute right-12 bottom-12 left-12 font-display text-5xl leading-[0.95] text-white">
-          Svaka prijava je
-          <br />
-          nečiji prvi korak.
-        </p>
       </div>
     </main>
   );

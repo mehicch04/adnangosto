@@ -4,22 +4,13 @@ import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { EditorDialog } from "@/components/admin/EditorDialog";
 import { ImagePicker } from "@/components/admin/ImagePicker";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  BadgeIcon,
-  ExternalIcon,
-  EyeIcon,
-  EyeOffIcon,
-  PencilIcon,
-  PlusIcon,
-  TrashIcon,
-} from "@/components/admin/icons";
+import { PlaceButtons } from "@/components/admin/PhotoTile";
 import { useToast } from "@/components/admin/Toaster";
-import { Badge, Button, Card, EmptyState, Field, inputClass } from "@/components/admin/ui";
+import { Badge, Button, Card, EmptyState, Field, Switch, inputClass } from "@/components/admin/ui";
+import { moveItem } from "@/components/admin/useReorder";
 import { uploadImage } from "@/lib/admin/upload";
 import { imageSrc } from "@/lib/media";
-import { deleteSponsor, saveSponsor, saveSponsorOrder, setSponsorVisible } from "./actions";
+import { deleteSponsor, saveSponsor, saveSponsorOrder } from "./actions";
 
 export type AdminSponsor = {
   id: string;
@@ -31,9 +22,6 @@ export type AdminSponsor = {
 };
 
 type Draft = Omit<AdminSponsor, "id"> & { id?: string };
-
-const iconBtn =
-  "grid size-9 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-25";
 
 export function SponsorsManager({ initial }: { initial: AdminSponsor[] }) {
   const toast = useToast();
@@ -82,24 +70,16 @@ export function SponsorsManager({ initial }: { initial: AdminSponsor[] }) {
     }
   };
 
-  const move = (index: number, dir: -1 | 1) => {
-    const next = [...items];
-    const [item] = next.splice(index, 1);
-    next.splice(index + dir, 0, item);
+  const place = draft?.id ? items.findIndex((x) => x.id === draft.id) : -1;
+
+  const move = (to: number) => {
+    const prev = items;
+    const next = moveItem(items, place, to);
     setItems(next);
     startTransition(async () => {
-      const res = await saveSponsorOrder(next.map((s) => s.id));
-      if (!res.ok) toast(res.message, "error");
-    });
-  };
-
-  const toggle = (s: AdminSponsor) => {
-    setItems((all) => all.map((x) => (x.id === s.id ? { ...x, visible: !x.visible } : x)));
-    startTransition(async () => {
-      const res = await setSponsorVisible(s.id, !s.visible);
+      const res = await saveSponsorOrder(next.map((x) => x.id));
       toast(res.message, res.ok ? "success" : "error");
-      if (!res.ok)
-        setItems((all) => all.map((x) => (x.id === s.id ? { ...x, visible: s.visible } : x)));
+      if (!res.ok) setItems(prev);
     });
   };
 
@@ -109,136 +89,109 @@ export function SponsorsManager({ initial }: { initial: AdminSponsor[] }) {
     startTransition(async () => {
       const res = await deleteSponsor(target.id);
       toast(res.message, res.ok ? "success" : "error");
-      if (res.ok) setItems((all) => all.filter((x) => x.id !== target.id));
+      if (res.ok) {
+        setItems((all) => all.filter((x) => x.id !== target.id));
+        setDraft(null);
+      }
       setRemoving(null);
     });
   };
 
   return (
     <>
-      <div className="mt-6 flex justify-end">
-        <Button type="button" onClick={openNew}>
-          <PlusIcon className="size-[18px]" />
-          Dodaj sponzora
-        </Button>
-      </div>
-
       {items.length === 0 ? (
-        <div className="mt-6">
-          <EmptyState
-            icon={<BadgeIcon className="size-6" />}
-            title="Trenutno nema sponzora"
-            text="Sekcija Sponzori i suradnje je skrivena sa sajta dok ne dodaš prvog."
-            action={
-              <Button type="button" onClick={openNew}>
-                <PlusIcon className="size-[18px]" />
-                Dodaj sponzora
-              </Button>
-            }
-          />
-        </div>
+        <EmptyState
+          title="Još nema sponzora"
+          text="Dio sa sponzorima se ne vidi na sajtu dok ne dodaš prvog."
+          action={
+            <Button type="button" onClick={openNew}>
+              Dodaj sponzora
+            </Button>
+          }
+        />
       ) : (
-        <Card className="mt-6 overflow-hidden">
-          <ul className="divide-y divide-white/[0.06]">
-            {items.map((s, i) => (
-              <li key={s.id} className="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraft({ ...s });
-                    setFile(null);
-                  }}
-                  aria-label={`Uredi: ${s.name}`}
-                  className={`grid h-14 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white px-2 sm:w-32 ${s.visible ? "" : "opacity-40"}`}
-                >
-                  {s.src ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={s.src} alt="" className="max-h-10 w-auto max-w-full object-contain" />
-                  ) : (
-                    <span className="truncate font-display text-xl text-brand-black">{s.name}</span>
-                  )}
-                </button>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 truncate font-semibold">
-                    {s.name}
-                    {!s.visible && <Badge className="bg-white/10 text-white/70">Skriven</Badge>}
-                  </p>
-                  {s.url ? (
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[13px] text-white/45 hover:text-white"
-                    >
-                      <span className="truncate">{s.url.replace(/^https?:\/\/(www\.)?/, "")}</span>
-                      <ExternalIcon className="size-3.5 shrink-0" />
-                    </a>
-                  ) : (
-                    <p className="mt-0.5 text-[13px] text-white/35">Bez linka</p>
-                  )}
-                </div>
-                <div className="flex items-center">
-                  <span className="hidden sm:contents">
-                    <button
-                      type="button"
-                      className={iconBtn}
-                      aria-label="Pomjeri gore"
-                      disabled={i === 0 || pending}
-                      onClick={() => move(i, -1)}
-                    >
-                      <ArrowUpIcon className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      className={iconBtn}
-                      aria-label="Pomjeri dolje"
-                      disabled={i === items.length - 1 || pending}
-                      onClick={() => move(i, 1)}
-                    >
-                      <ArrowDownIcon className="size-4" />
-                    </button>
-                  </span>
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-[15px] text-brand-ink-muted">Klikni sponzora da ga urediš.</p>
+            <Button type="button" onClick={openNew}>
+              Dodaj sponzora
+            </Button>
+          </div>
+          <Card className="mt-4 overflow-hidden">
+            <ul className="divide-y divide-brand-paper-line">
+              {items.map((s) => (
+                <li key={s.id}>
                   <button
                     type="button"
-                    className={iconBtn}
-                    aria-label={s.visible ? "Sakrij sa sajta" : "Prikaži na sajtu"}
-                    onClick={() => toggle(s)}
-                  >
-                    {s.visible ? <EyeIcon className="size-4" /> : <EyeOffIcon className="size-4" />}
-                  </button>
-                  <button
-                    type="button"
-                    className={iconBtn}
-                    aria-label="Uredi"
                     onClick={() => {
                       setDraft({ ...s });
                       setFile(null);
                     }}
+                    className="flex w-full items-center gap-5 px-5 py-4 text-left transition-colors hover:bg-[#fafaf8] sm:px-7"
                   >
-                    <PencilIcon className="size-4" />
+                    <span
+                      className={`grid h-12 w-24 shrink-0 place-items-center sm:w-32 ${s.visible ? "" : "opacity-35"}`}
+                    >
+                      {s.src ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={s.src}
+                          alt=""
+                          className="max-h-12 w-auto max-w-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-[15px] text-brand-ink-muted">Bez loga</span>
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-lg leading-snug font-semibold">
+                        {s.name}
+                      </span>
+                      <span className="block truncate text-[15px] text-brand-ink-muted">
+                        {s.url ? s.url.replace(/^https?:\/\/(www\.)?/, "") : "Bez linka"}
+                      </span>
+                    </span>
+                    {!s.visible && <Badge className="bg-[#e6e6e2]">Sakriven</Badge>}
                   </button>
-                  <button
-                    type="button"
-                    className={`${iconBtn} hover:bg-[#ff6b5a]/15 hover:text-[#ff9b8f]`}
-                    aria-label="Obriši"
-                    onClick={() => setRemoving(s)}
-                  >
-                    <TrashIcon className="size-4" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
       )}
 
       <EditorDialog
         open={draft !== null}
         title={draft?.id ? "Uredi sponzora" : "Novi sponzor"}
+        dirty={
+          draft !== null &&
+          (file !== null ||
+            (place >= 0
+              ? JSON.stringify(draft) !== JSON.stringify(items[place])
+              : Boolean(draft.name || draft.url)))
+        }
         onClose={() => !saving && setDraft(null)}
         footer={
           <>
-            <Button type="button" variant="ghost" onClick={() => setDraft(null)} disabled={saving}>
+            {place >= 0 && (
+              <Button
+                type="button"
+                variant="remove"
+                className="-ml-3"
+                disabled={saving}
+                onClick={() => setRemoving(items[place])}
+              >
+                Obriši
+              </Button>
+            )}
+            <span className="flex-1" />
+            <Button
+              type="button"
+              variant="ghost"
+              className="max-sm:hidden"
+              onClick={() => setDraft(null)}
+              disabled={saving}
+            >
               Odustani
             </Button>
             <Button type="button" onClick={save} loading={saving}>
@@ -248,7 +201,7 @@ export function SponsorsManager({ initial }: { initial: AdminSponsor[] }) {
         }
       >
         {draft && (
-          <div className="grid gap-5">
+          <div className="grid gap-7">
             <ImagePicker
               label="Logo"
               hint="PNG s prozirnom pozadinom izgleda najbolje. Bez loga se prikaže naziv."
@@ -283,20 +236,17 @@ export function SponsorsManager({ initial }: { initial: AdminSponsor[] }) {
                 onChange={(e) => setDraft({ ...draft, url: e.target.value })}
               />
             </Field>
-            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-3">
-              <span>
-                <span className="block text-sm font-semibold">Vidljiv na sajtu</span>
-                <span className="block text-[13px] text-white/45">
-                  Kad suradnja završi, sakrij ga ili obriši.
-                </span>
-              </span>
-              <input
-                type="checkbox"
+            <div className="border-y border-brand-paper-line">
+              <Switch
+                label="Vidljiv na sajtu"
+                hint="Kad suradnja završi, isključi ga ili obriši."
                 checked={draft.visible}
-                onChange={(e) => setDraft({ ...draft, visible: e.target.checked })}
-                className="size-5 accent-[#edb12d]"
+                onChange={(visible) => setDraft({ ...draft, visible })}
               />
-            </label>
+            </div>
+            {place >= 0 && (
+              <PlaceButtons index={place} count={items.length} disabled={pending} onMove={move} />
+            )}
           </div>
         )}
       </EditorDialog>

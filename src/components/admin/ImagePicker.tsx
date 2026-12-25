@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { UploadIcon } from "@/components/admin/icons";
+import { Hint, Label } from "@/components/admin/ui";
 
 export function ImagePicker({
   current,
@@ -39,7 +40,7 @@ export function ImagePicker({
 
   return (
     <div className={className}>
-      <p className="mb-1.5 text-[13px] font-semibold text-white/80">{label}</p>
+      <Label>{label}</Label>
       <label
         htmlFor={id}
         onDragOver={(e) => {
@@ -55,11 +56,11 @@ export function ImagePicker({
         }}
         className={`group relative block cursor-pointer overflow-hidden rounded-2xl border border-dashed transition-colors ${aspect} ${
           error
-            ? "border-[#ff6b5a]/70"
+            ? "border-[#b3261e]"
             : drag
-              ? "border-brand-yellow bg-brand-yellow/5"
-              : "border-white/15 hover:border-white/30"
-        } ${contain ? "bg-white" : "bg-black/40"}`}
+              ? "border-brand-black bg-brand-yellow/15"
+              : "border-[#a9a9a4] hover:border-brand-black"
+        } ${contain ? "bg-white" : "bg-brand-paper"}`}
       >
         {shown ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -70,10 +71,10 @@ export function ImagePicker({
           />
         ) : null}
         <span
-          className={`absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-sm font-semibold transition-opacity ${
+          className={`absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-base font-semibold transition-opacity ${
             shown
               ? "bg-black/60 text-white opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
-              : "text-white/60"
+              : "text-brand-ink-muted"
           }`}
         >
           <UploadIcon className="size-6" />
@@ -92,9 +93,9 @@ export function ImagePicker({
         />
       </label>
       {error ? (
-        <p className="mt-1.5 text-[13px] font-medium text-[#ff9b8f]">{error}</p>
+        <p className="mt-1.5 text-sm font-semibold text-[#b3261e]">{error}</p>
       ) : (
-        <p className="mt-1.5 text-[13px] text-white/45">{hint}</p>
+        <Hint>{hint}</Hint>
       )}
     </div>
   );

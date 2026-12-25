@@ -1,33 +1,28 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { EditorDialog } from "@/components/admin/EditorDialog";
 import { ImagePicker } from "@/components/admin/ImagePicker";
-import {
-  ArrowDownIcon,
-  ArrowTopIcon,
-  ArrowUpIcon,
-  CompareIcon,
-  EyeIcon,
-  EyeOffIcon,
-  PencilIcon,
-  PlusIcon,
-  TrashIcon,
-} from "@/components/admin/icons";
+import { AddTile, PhotoTile, PlaceButtons } from "@/components/admin/PhotoTile";
+import { PlusIcon, TrashIcon } from "@/components/admin/icons";
 import { useToast } from "@/components/admin/Toaster";
-import { Badge, Button, EmptyState, Field, inputClass } from "@/components/admin/ui";
+import {
+  Button,
+  Counter,
+  EmptyState,
+  Field,
+  Hint,
+  Label,
+  Switch,
+  areaClass,
+  inputClass,
+} from "@/components/admin/ui";
+import { moveItem, useReorder } from "@/components/admin/useReorder";
+import { plural } from "@/lib/admin/applications";
 import { uploadPhoto } from "@/lib/admin/upload";
 import { imageSrc, smallSrc } from "@/lib/media";
-import {
-  deleteTransformation,
-  firstTransformation,
-  saveTransformation,
-  saveTransformationOrder,
-  setTransformationVisible,
-  swapTransformations,
-} from "./actions";
+import { deleteTransformation, saveTransformation, saveTransformationOrder } from "./actions";
 
 export type AdminTransformation = {
   id: string;
@@ -71,25 +66,17 @@ const empty: Draft = {
   visible: true,
 };
 
-const areaClass = `${inputClass} h-auto min-h-24 resize-y py-2.5 leading-snug`;
-const iconBtn =
-  "grid size-9 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-25";
-
-function Counter({ value, max }: { value: string; max: number }) {
-  return (
-    <span
-      className={`text-xs tabular-nums ${value.length > max ? "text-[#ff9b8f]" : "text-white/35"}`}
-    >
-      {value.length}/{max}
-    </span>
-  );
-}
-
-export function TransformationsManager({ initial }: { initial: AdminTransformation[] }) {
+export function TransformationsManager({
+  initial,
+  startNew = false,
+}: {
+  initial: AdminTransformation[];
+  startNew?: boolean;
+}) {
   const toast = useToast();
   const [items, setItems] = useState(initial);
   const [filter, setFilter] = useState<Gender | "sve">("sve");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(startNew ? { ...empty } : null);
   const [file, setFile] = useState<File | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -166,36 +153,18 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
     }
   };
 
-  const move = (index: number, dir: -1 | 1) => {
-    const next = [...items];
-    const [item] = next.splice(index, 1);
-    next.splice(index + dir, 0, item);
+  const saveOrder = (next: AdminTransformation[], prev: AdminTransformation[]) => {
     setItems(next);
     startTransition(async () => {
-      const swapped = await swapTransformations(item.id, items[index + dir].id);
-      if (swapped.ok) return;
       const res = await saveTransformationOrder(next.map((t) => t.id));
-      if (!res.ok) toast(res.message, "error");
+      toast(res.ok ? "Redoslijed je sačuvan." : res.message, res.ok ? "success" : "error");
+      if (!res.ok) setItems(prev);
     });
   };
 
-  const first = (t: AdminTransformation) => {
-    setItems((all) => [t, ...all.filter((x) => x.id !== t.id)]);
-    startTransition(async () => {
-      const res = await firstTransformation(t.id);
-      toast(res.message, res.ok ? "success" : "error");
-    });
-  };
+  const { dragging, bind } = useReorder(items, setItems, (t) => t.id, saveOrder, filter === "sve");
 
-  const toggle = (t: AdminTransformation) => {
-    setItems((all) => all.map((x) => (x.id === t.id ? { ...x, visible: !x.visible } : x)));
-    startTransition(async () => {
-      const res = await setTransformationVisible(t.id, !t.visible);
-      toast(res.message, res.ok ? "success" : "error");
-      if (!res.ok)
-        setItems((all) => all.map((x) => (x.id === t.id ? { ...x, visible: t.visible } : x)));
-    });
-  };
+  const place = draft?.id ? items.findIndex((t) => t.id === draft.id) : -1;
 
   const remove = () => {
     if (!removing) return;
@@ -203,21 +172,20 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
     startTransition(async () => {
       const res = await deleteTransformation(target.id);
       toast(res.message, res.ok ? "success" : "error");
-      if (res.ok) setItems((all) => all.filter((x) => x.id !== target.id));
+      if (res.ok) {
+        setItems((all) => all.filter((x) => x.id !== target.id));
+        setDraft(null);
+      }
       setRemoving(null);
     });
   };
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label="Prikaži"
-          className="inline-flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1"
-        >
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div role="tablist" aria-label="Prikaži" className="flex gap-5">
           {[
-            { id: "sve" as const, label: "Sve", n: items.length },
+            { id: "sve" as const, label: "Svi", n: items.length },
             ...genders.map((g) => ({ ...g, n: count(g.id) })),
           ].map((c) => (
             <button
@@ -226,161 +194,98 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
               role="tab"
               aria-selected={filter === c.id}
               onClick={() => setFilter(c.id)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold transition-colors ${
-                filter === c.id ? "bg-white text-brand-black" : "text-white/60 hover:text-white"
+              className={`h-11 font-semibold ${
+                filter === c.id
+                  ? "underline decoration-brand-yellow decoration-[3px] underline-offset-[6px]"
+                  : "text-brand-ink-muted hover:text-brand-black"
               }`}
             >
-              {c.label}
-              <span className="tabular-nums opacity-50">{c.n}</span>
+              {c.label} {c.n}
             </button>
           ))}
         </div>
-        <Button type="button" onClick={openNew}>
-          <PlusIcon className="size-[18px]" />
-          Dodaj transformaciju
-        </Button>
+        <p className="text-[15px] text-brand-ink-muted">
+          Klikni osobu da je urediš.
+          <span className="hidden lg:inline"> Prevuci je za drugo mjesto.</span>
+        </p>
       </div>
 
-      {shown.length === 0 ? (
-        <div className="mt-6">
+      {items.length === 0 ? (
+        <div className="mt-5">
           <EmptyState
-            icon={<CompareIcon className="size-6" />}
             title="Još nema transformacija"
-            text="Dodaj fotografiju, a uz nju po želji još fotografija iste osobe, rezultat i izjavu."
+            text="Dodaj fotografije klijenta, a uz njih po želji rezultat i izjavu."
             action={
               <Button type="button" onClick={openNew}>
-                <PlusIcon className="size-[18px]" />
                 Dodaj prvu
               </Button>
             }
           />
         </div>
       ) : (
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
+          <li>
+            <AddTile label="Dodaj osobu" onClick={openNew} />
+          </li>
           {shown.map((t) => {
-            const index = items.findIndex((x) => x.id === t.id);
-            const title = t.result || t.name || "Bez opisa";
+            const total = 1 + t.images.length;
+            const title = t.name || t.result;
             return (
               <li
                 key={t.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] transition-colors hover:border-white/15"
+                {...bind(t)}
+                className={`${filter === "sve" ? "lg:cursor-grab" : ""} ${dragging === t.id ? "opacity-40" : ""}`}
               >
-                <button
-                  type="button"
+                <PhotoTile
+                  src={t.src ? smallSrc(t.src) : null}
+                  label={`Uredi: ${title || "transformacija"}`}
+                  tag={!t.visible ? "Sakriveno" : t.featured ? "Na početnoj" : null}
+                  dim={!t.visible}
                   onClick={() => openEdit(t)}
-                  className="relative block aspect-[4/5] overflow-hidden bg-black/40 text-left"
-                  aria-label={`Uredi: ${title}`}
                 >
-                  {t.src && (
-                    <Image
-                      src={smallSrc(t.src)}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1280px) 260px, (min-width: 640px) 33vw, 50vw"
-                      className={`object-cover transition-[transform,opacity] duration-500 group-hover:scale-[1.03] ${t.visible ? "" : "opacity-40"}`}
-                    />
-                  )}
-                  <span className="absolute top-2 left-2 flex flex-wrap gap-1.5">
-                    {t.featured && (
-                      <Badge className="bg-brand-yellow text-brand-black">Početna</Badge>
-                    )}
-                    {!t.visible && <Badge className="bg-white text-brand-black">Skriveno</Badge>}
+                  {title && <span className="block truncate font-semibold">{title}</span>}
+                  <span className="block truncate text-[15px] text-brand-ink-muted">
+                    {total} {plural(total, ["fotografija", "fotografije", "fotografija"])}
                   </span>
-                </button>
-                <div className="flex flex-1 flex-col px-3 pt-3">
-                  <p
-                    className={`line-clamp-1 text-sm font-semibold ${t.result || t.name ? "text-white" : "text-white/40"}`}
-                  >
-                    {title}
-                  </p>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-white/45">
-                    {[
-                      `${1 + t.images.length} ${1 + t.images.length === 1 ? "slika" : "slike"}`,
-                      t.result ? t.name : "",
-                      t.testimonial ? "Ima izjavu" : "",
-                      t.story ? "Ima priču" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ") || "Samo fotografija"}
-                  </p>
-                </div>
-                <div className="mt-2 flex items-center gap-0.5 border-t border-white/[0.06] px-1.5 py-1.5">
-                  <button
-                    type="button"
-                    className={iconBtn}
-                    aria-label="Stavi na prvo mjesto"
-                    title="Stavi na prvo mjesto"
-                    disabled={index === 0 || pending}
-                    onClick={() => first(t)}
-                  >
-                    <ArrowTopIcon className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    className={iconBtn}
-                    aria-label="Pomjeri naprijed"
-                    title="Pomjeri naprijed"
-                    disabled={filter !== "sve" || index === 0 || pending}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUpIcon className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    className={iconBtn}
-                    aria-label="Pomjeri nazad"
-                    title="Pomjeri nazad"
-                    disabled={filter !== "sve" || index === items.length - 1 || pending}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDownIcon className="size-4" />
-                  </button>
-                  <span className="flex-1" />
-                  <button
-                    type="button"
-                    className={`${iconBtn} max-sm:hidden`}
-                    aria-label={t.visible ? "Sakrij sa sajta" : "Prikaži na sajtu"}
-                    title={t.visible ? "Sakrij sa sajta" : "Prikaži na sajtu"}
-                    onClick={() => toggle(t)}
-                  >
-                    {t.visible ? <EyeIcon className="size-4" /> : <EyeOffIcon className="size-4" />}
-                  </button>
-                  <button
-                    type="button"
-                    className={`${iconBtn} max-sm:hidden`}
-                    aria-label="Uredi"
-                    title="Uredi"
-                    onClick={() => openEdit(t)}
-                  >
-                    <PencilIcon className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`${iconBtn} hover:bg-[#ff6b5a]/15 hover:text-[#ff9b8f]`}
-                    aria-label="Obriši"
-                    title="Obriši"
-                    onClick={() => setRemoving(t)}
-                  >
-                    <TrashIcon className="size-4" />
-                  </button>
-                </div>
+                </PhotoTile>
               </li>
             );
           })}
         </ul>
       )}
-      {filter !== "sve" && shown.length > 1 && (
-        <p className="mt-4 text-[13px] text-white/40">Redoslijed mijenjaš u prikazu Sve.</p>
-      )}
 
       <EditorDialog
         open={draft !== null}
-        title={draft?.id ? "Uredi transformaciju" : "Nova transformacija"}
-        description="Prazna polja se ne prikazuju na sajtu."
+        title={draft?.id ? "Uredi osobu" : "Nova transformacija"}
+        dirty={
+          draft !== null &&
+          (file !== null ||
+            extraFiles.length > 0 ||
+            JSON.stringify(draft) !==
+              JSON.stringify(place >= 0 ? items[place] : { ...empty, gender: draft.gender }))
+        }
         onClose={() => !saving && setDraft(null)}
         footer={
           <>
-            <Button type="button" variant="ghost" onClick={() => setDraft(null)} disabled={saving}>
+            {place >= 0 && (
+              <Button
+                type="button"
+                variant="remove"
+                className="-ml-3"
+                disabled={saving}
+                onClick={() => setRemoving(items[place])}
+              >
+                Obriši
+              </Button>
+            )}
+            <span className="flex-1" />
+            <Button
+              type="button"
+              variant="ghost"
+              className="max-sm:hidden"
+              onClick={() => setDraft(null)}
+              disabled={saving}
+            >
               Odustani
             </Button>
             <Button type="button" onClick={save} loading={saving}>
@@ -390,112 +295,101 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
         }
       >
         {draft && (
-          <div className="grid gap-5">
-            <ImagePicker
-              className="max-w-72"
-              label="Naslovna fotografija"
-              hint="Prva slika u galeriji. Najbolje kad je osoba okrenuta naprijed."
-              current={draft.src}
-              file={file}
-              error={imageError}
-              onFile={(f) => {
-                setFile(f);
-                setImageError(null);
-              }}
-            />
-            <div>
-              <p className="mb-1.5 text-[13px] font-semibold text-white/80">
-                Ostale fotografije{" "}
-                <span className="font-normal text-white/45">
-                  ({draft.images.length + extraFiles.length} od {EXTRA})
-                </span>
-              </p>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                {draft.extraSrc.map((src, i) => (
-                  <div
-                    key={src}
-                    className="group relative aspect-[4/5] overflow-hidden rounded-lg bg-black/40"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={smallSrc(src)} alt="" className="size-full object-cover" />
-                    <button
-                      type="button"
-                      aria-label="Ukloni fotografiju"
-                      onClick={() =>
-                        setDraft((d) =>
-                          d
-                            ? {
-                                ...d,
-                                images: d.images.filter((_, j) => j !== i),
-                                extraSrc: d.extraSrc.filter((_, j) => j !== i),
-                              }
-                            : d,
-                        )
-                      }
-                      className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-black/70 text-white hover:bg-[#ff6b5a]"
+          <div className="grid gap-8">
+            <div className="grid gap-5 sm:grid-cols-[13rem_minmax(0,1fr)]">
+              <ImagePicker
+                className="max-sm:max-w-52"
+                label="Prva fotografija"
+                hint="Najbolje sprijeda."
+                aspect="aspect-[4/5]"
+                current={draft.src}
+                file={file}
+                error={imageError}
+                onFile={(f) => {
+                  setFile(f);
+                  setImageError(null);
+                }}
+              />
+              <div>
+                <Label
+                  aside={
+                    <span className="text-sm text-brand-ink-muted tabular-nums">
+                      {draft.images.length + extraFiles.length} od {EXTRA}
+                    </span>
+                  }
+                >
+                  Ostale fotografije
+                </Label>
+                <div className="grid grid-cols-3 gap-2">
+                  {draft.extraSrc.map((src, i) => (
+                    <div
+                      key={src}
+                      className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-brand-paper"
                     >
-                      <TrashIcon className="size-3.5" />
-                    </button>
-                  </div>
-                ))}
-                {extraFiles.map((f, i) => (
-                  <div
-                    key={`${f.name}-${i}`}
-                    className="relative grid aspect-[4/5] place-items-center rounded-lg border border-dashed border-brand-yellow/50 bg-brand-yellow/5 p-2 text-center text-[11px] text-white/70"
-                  >
-                    <span className="line-clamp-3 break-all">{f.name}</span>
-                    <button
-                      type="button"
-                      aria-label="Ukloni fotografiju"
-                      onClick={() => setExtraFiles((all) => all.filter((_, j) => j !== i))}
-                      className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-black/70 text-white hover:bg-[#ff6b5a]"
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={smallSrc(src)} alt="" className="size-full object-cover" />
+                      <RemovePhoto
+                        onClick={() =>
+                          setDraft((d) =>
+                            d
+                              ? {
+                                  ...d,
+                                  images: d.images.filter((_, j) => j !== i),
+                                  extraSrc: d.extraSrc.filter((_, j) => j !== i),
+                                }
+                              : d,
+                          )
+                        }
+                      />
+                    </div>
+                  ))}
+                  {extraFiles.map((f, i) => (
+                    <div
+                      key={`${f.name}-${i}`}
+                      className="relative grid aspect-[4/5] place-items-center rounded-[10px] bg-brand-yellow/25 p-2 text-center text-xs"
                     >
-                      <TrashIcon className="size-3.5" />
-                    </button>
-                  </div>
-                ))}
-                {draft.images.length + extraFiles.length < EXTRA && (
-                  <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-lg border border-dashed border-white/15 text-white/50 transition-colors hover:border-white/35 hover:text-white">
-                    <PlusIcon className="size-5" />
-                    <span className="sr-only">Dodaj fotografije</span>
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                      className="sr-only"
-                      onChange={(e) => {
-                        const files = Array.from(e.target.files ?? []);
-                        setExtraFiles((all) =>
-                          [...all, ...files].slice(0, EXTRA - (draft?.images.length ?? 0)),
-                        );
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                )}
+                      <span className="line-clamp-3 break-all">{f.name}</span>
+                      <RemovePhoto
+                        onClick={() => setExtraFiles((all) => all.filter((_, j) => j !== i))}
+                      />
+                    </div>
+                  ))}
+                  {draft.images.length + extraFiles.length < EXTRA && (
+                    <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-[10px] border border-dashed border-[#a9a9a4] transition-colors hover:border-brand-black">
+                      <PlusIcon className="size-6" />
+                      <span className="sr-only">Dodaj fotografije</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const files = Array.from(e.target.files ?? []);
+                          setExtraFiles((all) =>
+                            [...all, ...files].slice(0, EXTRA - (draft?.images.length ?? 0)),
+                          );
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
               </div>
-              <p className="mt-1.5 text-[13px] text-white/45">
-                Sprijeda, leđa, bočno. U galeriji se listaju jedna za drugom.
-              </p>
             </div>
+
             <div>
-              <p className="mb-1.5 text-[13px] font-semibold text-white/80">Spol</p>
+              <Label>Galerija</Label>
               <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { id: "muski", label: "Muškarac" },
-                    { id: "zenski", label: "Žena" },
-                  ] as const
-                ).map((g) => (
+                {genders.map((g) => (
                   <button
                     key={g.id}
                     type="button"
                     aria-pressed={draft.gender === g.id}
                     onClick={() => set("gender", g.id)}
-                    className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
+                    className={`h-12 rounded-[10px] border font-semibold transition-colors ${
                       draft.gender === g.id
-                        ? "border-brand-yellow/60 bg-brand-yellow/10 text-brand-yellow"
-                        : "border-white/10 text-white/65 hover:border-white/25"
+                        ? "border-brand-black bg-brand-black text-white"
+                        : "border-[#c9c9c4] hover:border-brand-black"
                     }`}
                   >
                     {g.label}
@@ -503,39 +397,28 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                 ))}
               </div>
             </div>
-            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-3">
-              <span>
-                <span className="block text-sm font-semibold">Istakni na početnoj</span>
-                <span className="block text-[13px] text-white/45">
-                  Na početnoj se vrti do 16 istaknutih, ostali su na stranici Transformacije.
-                </span>
-              </span>
-              <input
-                type="checkbox"
+
+            <div className="divide-y divide-brand-paper-line border-y border-brand-paper-line">
+              <Switch
+                label="Prikaži na početnoj"
+                hint="Na početnoj stane do 16 osoba."
                 checked={draft.featured}
-                onChange={(e) => set("featured", e.target.checked)}
-                className="size-5 accent-[#edb12d]"
+                onChange={(v) => set("featured", v)}
               />
-            </label>
-            <details
-              open={Boolean(
-                draft.name || draft.label || draft.result || draft.story || draft.testimonial,
-              )}
-              className="group rounded-xl border border-white/10"
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                <span>
-                  Opis klijenta <span className="font-normal text-white/45">(nije obavezno)</span>
-                </span>
-                <PlusIcon className="size-4 text-white/50 transition-transform group-open:rotate-45" />
-              </summary>
-              <div className="grid gap-5 border-t border-white/10 px-4 pt-4 pb-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field
-                    label="Ime klijenta"
-                    htmlFor="t-name"
-                    hint="Prazno ako želi ostati anoniman."
-                  >
+              <Switch
+                label="Vidljivo na sajtu"
+                hint="Kad je isključeno, vidiš samo ti."
+                checked={draft.visible}
+                onChange={(v) => set("visible", v)}
+              />
+            </div>
+
+            <div>
+              <h3 className="text-xl font-semibold">Opis, ako želiš</h3>
+              <Hint>Prazna polja se ne prikazuju na sajtu.</Hint>
+              <div className="mt-5 grid gap-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Ime" htmlFor="t-name">
                     <input
                       id="t-name"
                       className={inputClass}
@@ -545,18 +428,18 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                       onChange={(e) => set("name", e.target.value)}
                     />
                   </Field>
-                  <Field label="Tko je" htmlFor="t-label" hint="Kratko, ispod imena.">
+                  <Field label="Kratko o osobi" htmlFor="t-label">
                     <input
                       id="t-label"
                       className={inputClass}
                       value={draft.label}
                       maxLength={80}
-                      placeholder="npr. Natjecatelj, Men's Physique"
+                      placeholder="npr. Natjecatelj"
                       onChange={(e) => set("label", e.target.value)}
                     />
                   </Field>
                 </div>
-                <Field label="Rezultat" htmlFor="t-result" hint="Brojka djeluje najjače.">
+                <Field label="Rezultat" htmlFor="t-result">
                   <input
                     id="t-result"
                     className={inputClass}
@@ -567,28 +450,22 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                   />
                 </Field>
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="t-story" className="text-[13px] font-semibold text-white/80">
-                      Kratka priča
-                    </label>
-                    <Counter value={draft.story} max={400} />
-                  </div>
+                  <Label htmlFor="t-story" aside={<Counter value={draft.story} max={400} />}>
+                    Priča
+                  </Label>
                   <textarea
                     id="t-story"
                     className={areaClass}
                     value={draft.story}
                     maxLength={400}
-                    placeholder="S čim je došao, koliko je trajalo i što se promijenilo."
+                    placeholder="S čim je došao, koliko je trajalo i šta se promijenilo."
                     onChange={(e) => set("story", e.target.value)}
                   />
                 </div>
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="t-quote" className="text-[13px] font-semibold text-white/80">
-                      Izjava klijenta
-                    </label>
-                    <Counter value={draft.testimonial} max={500} />
-                  </div>
+                  <Label htmlFor="t-quote" aside={<Counter value={draft.testimonial} max={500} />}>
+                    Izjava klijenta
+                  </Label>
                   <textarea
                     id="t-quote"
                     className={areaClass}
@@ -597,27 +474,19 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
                     placeholder="Njegove riječi, kako ih je napisao."
                     onChange={(e) => set("testimonial", e.target.value)}
                   />
-                  <p className="mt-1.5 text-[13px] text-white/45">
-                    Pojavi se u sekciji Iskustva klijenata. Upiši samo ono što je klijent stvarno
-                    rekao ili napisao.
-                  </p>
+                  <Hint>Prikazuje se na početnoj, u iskustvima klijenata.</Hint>
                 </div>
               </div>
-            </details>
-            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-3">
-              <span>
-                <span className="block text-sm font-semibold">Vidljivo na sajtu</span>
-                <span className="block text-[13px] text-white/45">
-                  Skrivenu transformaciju vidiš samo ovdje.
-                </span>
-              </span>
-              <input
-                type="checkbox"
-                checked={draft.visible}
-                onChange={(e) => set("visible", e.target.checked)}
-                className="size-5 accent-[#edb12d]"
+            </div>
+
+            {place >= 0 && filter === "sve" && (
+              <PlaceButtons
+                index={place}
+                count={items.length}
+                disabled={pending}
+                onMove={(to) => saveOrder(moveItem(items, place, to), items)}
               />
-            </label>
+            )}
           </div>
         )}
       </EditorDialog>
@@ -625,12 +494,25 @@ export function TransformationsManager({ initial }: { initial: AdminTransformati
       <ConfirmDialog
         open={removing !== null}
         title="Obrisati transformaciju?"
-        text="Fotografija i tekst nestaju sa sajta i iz panela. Ako je samo želiš skloniti, sakrij je."
+        text="Fotografije i opis se brišu sa sajta i iz panela. Ako osobu želiš samo skloniti, isključi Vidljivo na sajtu."
         confirmLabel="Obriši"
         loading={pending}
         onConfirm={remove}
         onClose={() => setRemoving(null)}
       />
     </>
+  );
+}
+
+function RemovePhoto({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Ukloni fotografiju"
+      onClick={onClick}
+      className="absolute top-1.5 right-1.5 grid size-9 place-items-center rounded-full bg-white text-brand-black transition-colors hover:bg-[#b3261e] hover:text-white"
+    >
+      <TrashIcon className="size-4" />
+    </button>
   );
 }

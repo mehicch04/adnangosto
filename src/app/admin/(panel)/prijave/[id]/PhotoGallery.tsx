@@ -18,7 +18,7 @@ export function PhotoGallery({ photos, name }: { photos: string[]; name: string 
   }, [index]);
 
   const nav =
-    "grid size-12 place-items-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur transition-colors hover:bg-white hover:text-brand-black";
+    "grid size-12 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-brand-black";
 
   return (
     <>
@@ -29,18 +29,9 @@ export function PhotoGallery({ photos, name }: { photos: string[]; name: string 
               type="button"
               onClick={() => setIndex(i)}
               aria-label={`Otvori sliku ${i + 1} od ${count}`}
-              className="group relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-white/[0.04] outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/70 focus-visible:outline-none!"
+              className="relative block aspect-[3/4] w-full overflow-hidden rounded-[10px] bg-black/[0.05]"
             >
-              <Image
-                src={src}
-                alt=""
-                fill
-                unoptimized
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-white/80 backdrop-blur">
-                {i + 1}
-              </span>
+              <Image src={src} alt="" fill unoptimized className="object-cover" />
             </button>
           </li>
         ))}
@@ -55,7 +46,7 @@ export function PhotoGallery({ photos, name }: { photos: string[]; name: string 
           if (e.key === "ArrowRight") step(1);
           if (e.key === "ArrowLeft") step(-1);
         }}
-        className="fade-in m-0 h-[100svh] max-h-none w-screen max-w-none bg-black/95 p-0 text-white backdrop:bg-black/80"
+        className="fade-in m-0 h-[100svh] max-h-none w-screen max-w-none bg-black p-0 text-white backdrop:bg-black"
       >
         {index !== null && (
           <div
@@ -63,14 +54,14 @@ export function PhotoGallery({ photos, name }: { photos: string[]; name: string 
             onClick={(e) => e.target === e.currentTarget && setIndex(null)}
           >
             <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
-              <p className="text-sm font-semibold tabular-nums">
+              <p className="text-base font-semibold tabular-nums">
                 {index + 1} / {count}
               </p>
               <a
                 href={photos[index]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[13px] font-semibold text-white/70 hover:bg-white/10 hover:text-white"
+                className="ml-auto inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-white/70 hover:bg-white/10 hover:text-white"
               >
                 <ExternalIcon className="size-4" />
                 Original
@@ -79,7 +70,7 @@ export function PhotoGallery({ photos, name }: { photos: string[]; name: string 
                 type="button"
                 aria-label="Zatvori"
                 onClick={() => setIndex(null)}
-                className="grid size-10 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white"
+                className="grid size-11 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
               >
                 <XIcon className="size-5" />
               </button>

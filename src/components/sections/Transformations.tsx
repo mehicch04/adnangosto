@@ -25,7 +25,7 @@ export async function Transformations({
           <span className="relative inline-block">
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-[0.06em] h-[0.3em] bg-brand-yellow"
+              className="absolute inset-x-0 bottom-[0.09em] h-[0.1em] bg-brand-yellow"
             />
             <span className="relative">Transformacije</span>
           </span>

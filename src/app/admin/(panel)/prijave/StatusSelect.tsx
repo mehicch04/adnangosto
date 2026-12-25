@@ -7,24 +7,13 @@ import { useToast } from "@/components/admin/Toaster";
 import { Spinner } from "@/components/admin/ui";
 import { statusMeta, statuses, type StatusId } from "@/lib/admin/applications";
 
-export function StatusSelect({
-  id,
-  value,
-  name,
-  className = "",
-}: {
-  id: string;
-  value: StatusId;
-  name: string;
-  className?: string;
-}) {
+export function StatusSelect({ id, value, name }: { id: string; value: StatusId; name: string }) {
   const toast = useToast();
   const [current, setCurrent] = useState(value);
   const [pending, start] = useTransition();
-  const meta = statusMeta(current);
 
   return (
-    <span className={`relative inline-flex ${className}`}>
+    <span className="relative inline-flex shrink-0">
       <select
         aria-label={`Status prijave: ${name}`}
         value={current}
@@ -39,16 +28,16 @@ export function StatusSelect({
             toast(res.message, res.ok ? "success" : "error");
           });
         }}
-        className={`h-8 cursor-pointer appearance-none rounded-full pr-7 pl-3 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/60 focus-visible:outline-none! disabled:cursor-wait ${meta.tone}`}
+        className={`h-10 cursor-pointer appearance-none rounded-full pr-9 pl-4 text-[15px] font-semibold disabled:cursor-wait max-[379px]:w-[7.5rem] max-[379px]:truncate max-[379px]:pl-3 sm:w-[9.5rem] ${statusMeta(current).tone}`}
       >
         {statuses.map((s) => (
-          <option key={s.id} value={s.id} className="bg-[#161616] text-white">
+          <option key={s.id} value={s.id} className="bg-white text-brand-black">
             {s.label}
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute inset-y-0 right-2 grid place-items-center">
-        {pending ? <Spinner className="size-3" /> : <ChevronDown className="size-3.5" />}
+      <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center">
+        {pending ? <Spinner className="size-3.5" /> : <ChevronDown className="size-4" />}
       </span>
     </span>
   );

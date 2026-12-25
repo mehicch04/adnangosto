@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { SubNav } from "@/components/admin/SubNav";
 import { PageHeader } from "@/components/admin/ui";
 import { extraPriceGroups, formatPrice, packages } from "@/content/packages";
+import { packageTabs } from "@/lib/admin/nav";
 import { requireAdmin } from "@/lib/admin/auth";
 import {
   PACKAGE_COLUMNS,
@@ -13,11 +14,6 @@ import { PackagesEditor, type EditorPackage } from "./PackagesEditor";
 import { PriceListEditor } from "./PriceListEditor";
 
 export const metadata = { title: "Paketi i cijene" };
-
-const tabs = [
-  { id: "paketi", label: "Paketi", href: "/admin/paketi" },
-  { id: "cjenik", label: "Cjenik", href: "/admin/paketi?tab=cjenik" },
-];
 
 export default async function PackagesAdminPage({
   searchParams,
@@ -64,24 +60,12 @@ export default async function PackagesAdminPage({
 
   return (
     <>
-      <PageHeader title="Paketi i cijene" description="Izmjene su na sajtu čim ih sačuvaš." />
-      <nav
-        aria-label="Paketi i cjenik"
-        className="mt-6 inline-flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1"
-      >
-        {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={t.href}
-            aria-current={active === t.id ? "page" : undefined}
-            className={`inline-flex h-9 items-center rounded-lg px-4 text-[13px] font-semibold transition-colors ${
-              active === t.id ? "bg-white text-brand-black" : "text-white/60 hover:text-white"
-            }`}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <PageHeader title="Paketi" />
+      <SubNav
+        label="Paketi i usluge"
+        tabs={packageTabs}
+        active={packageTabs[active === "cjenik" ? 1 : 0].href}
+      />
 
       {active === "paketi" ? (
         <PackagesEditor initial={list} />

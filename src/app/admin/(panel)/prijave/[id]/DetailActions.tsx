@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteApplication, setArchived, setStatus } from "@/app/admin/actions";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { ArchiveIcon, TrashIcon } from "@/components/admin/icons";
+import { CheckIcon } from "@/components/admin/icons";
 import { useToast } from "@/components/admin/Toaster";
 import { Button, Spinner } from "@/components/admin/ui";
 import { statuses, type StatusId } from "@/lib/admin/applications";
@@ -16,7 +16,7 @@ export function StatusControl({ id, value }: { id: string; value: StatusId }) {
   const [, start] = useTransition();
 
   return (
-    <div role="radiogroup" aria-label="Status prijave" className="grid grid-cols-2 gap-2">
+    <div role="radiogroup" aria-label="Status prijave" className="grid gap-2 max-lg:grid-cols-2">
       {statuses.map((s) => {
         const on = current === s.id;
         return (
@@ -38,18 +38,18 @@ export function StatusControl({ id, value }: { id: string; value: StatusId }) {
                 toast(res.message, res.ok ? "success" : "error");
               });
             }}
-            className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/60 focus-visible:outline-none! disabled:cursor-wait ${
+            className={`flex h-12 items-center justify-between gap-2 rounded-[10px] border px-4 text-left font-semibold transition-colors disabled:cursor-wait ${
               on
-                ? "border-white/80 bg-white text-brand-black"
-                : "border-white/10 bg-white/[0.03] text-white/70 hover:border-white/25 hover:text-white"
+                ? "border-brand-black bg-brand-black text-white"
+                : "border-[#c9c9c4] bg-white hover:border-brand-black"
             }`}
           >
-            {target === s.id ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <span className={`size-2 rounded-full ${s.dot}`} />
-            )}
             {s.label}
+            {target === s.id ? (
+              <Spinner className="size-4" />
+            ) : (
+              on && <CheckIcon className="size-5 text-brand-yellow" />
+            )}
           </button>
         );
       })}
@@ -75,7 +75,7 @@ export function RecordActions({
   const [deleting, startDelete] = useTransition();
 
   return (
-    <>
+    <div className="flex flex-wrap gap-2.5 border-t border-[#c9c9c4] pt-6">
       <Button
         type="button"
         variant="secondary"
@@ -88,11 +88,15 @@ export function RecordActions({
           })
         }
       >
-        {!archiving && <ArchiveIcon className="size-4" />}
         {archived ? "Vrati iz arhive" : "Arhiviraj"}
       </Button>
-      <Button type="button" variant="danger" size="sm" onClick={() => setConfirm(true)}>
-        <TrashIcon className="size-4" />
+      <Button
+        type="button"
+        variant="remove"
+        size="sm"
+
+        onClick={() => setConfirm(true)}
+      >
         Obriši
       </Button>
       <ConfirmDialog
@@ -117,6 +121,6 @@ export function RecordActions({
           })
         }
       />
-    </>
+    </div>
   );
 }

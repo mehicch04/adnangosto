@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getPackages } from "@/lib/content/packages";
 import { getTexts } from "@/lib/content/texts";
+import { siteUrl } from "@/lib/siteUrl";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [packages, { terms }] = await Promise.all([getPackages(), getTexts()]);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const now = new Date();
   return [
     { url: siteUrl, lastModified: now, changeFrequency: "monthly", priority: 1 },

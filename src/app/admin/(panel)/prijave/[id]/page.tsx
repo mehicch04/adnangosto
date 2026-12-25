@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArchiveIcon, ChatIcon, ChevronLeft, MailIcon, PhoneIcon } from "@/components/admin/icons";
-import { Badge, Card, CardHeader, buttonClass } from "@/components/admin/ui";
+import { ArrowRight, ChevronLeft, MailIcon, PhoneIcon } from "@/components/admin/icons";
+import { Card, buttonClass } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import {
   dateTime,
-  initials,
   phoneDigits,
-  statusMeta,
   timeAgo,
+  whatsappLink,
   type ApplicationRow,
 } from "@/lib/admin/applications";
 import { APPLICATIONS_BUCKET } from "@/lib/supabase/bucket";
+import { WhatsAppButton } from "../WhatsAppButton";
 import { CopyButton } from "./CopyButton";
 import { RecordActions, StatusControl } from "./DetailActions";
 import { NotesEditor } from "./NotesEditor";
@@ -25,10 +25,20 @@ export default async function ApplicationDetail({ params }: Props) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase } = await requireAdmin();
-  const { data } = await supabase.from("applications").select("*").eq("id", id).maybeSingle();
+  const [{ data }, { data: waiting }] = await Promise.all([
+    supabase.from("applications").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("applications")
+      .select("id, full_name")
+      .eq("status", "nova")
+      .is("archived_at", null)
+      .neq("id", id)
+      .order("created_at", { ascending: false })
+      .limit(1),
+  ]);
   if (!data) notFound();
   const app = data as ApplicationRow;
-  const meta = statusMeta(app.status);
+  const next = (waiting ?? [])[0] as { id: string; full_name: string } | undefined;
   const first = app.full_name.split(/\s+/)[0] ?? app.full_name;
 
   let photos: string[] = [];
@@ -48,161 +58,147 @@ export default async function ApplicationDetail({ params }: Props) {
   }
 
   const digits = phoneDigits(app.phone);
+  const wa = whatsappLink(app.phone, app.full_name, app.package_name);
   const mail = `mailto:${app.email}?subject=${encodeURIComponent(`${app.package_name}, tvoja prijava`)}&body=${encodeURIComponent(`Zdravo ${first},\n\n`)}`;
-  const wa = `https://wa.me/${digits}?text=${encodeURIComponent(`Zdravo ${first}, Adnan ovdje. Javljam se u vezi tvoje prijave za ${app.package_name}.`)}`;
   const archived = Boolean(app.archived_at);
 
   return (
     <>
-      <Link
-        href={archived ? "/admin/prijave?arhiva=1" : "/admin/prijave"}
-        className="inline-flex h-9 items-center gap-1 rounded-lg pr-3 pl-1.5 text-sm font-semibold text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white"
-      >
-        <ChevronLeft className="size-4" />
-        {archived ? "Arhiva" : "Sve prijave"}
-      </Link>
-
-      <div className="mt-4 flex flex-wrap items-start gap-x-6 gap-y-5">
-        <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-yellow font-display text-2xl leading-none text-brand-black sm:size-16 sm:text-3xl">
-            {initials(app.full_name)}
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate font-display text-5xl leading-none tracking-wide sm:text-6xl">
-              {app.full_name}
-            </h1>
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-white/55">
-              <Badge className={meta.tone}>{meta.label}</Badge>
-              {archived && (
-                <Badge className="bg-white/[0.06] text-white/60">
-                  <ArchiveIcon className="size-3.5" />
-                  Arhivirana
-                </Badge>
-              )}
-              <span className="font-semibold text-white/80">{app.package_name}</span>
-              <span aria-hidden="true">·</span>
-              <time dateTime={app.created_at} title={dateTime.format(new Date(app.created_at))}>
-                {timeAgo(app.created_at)}
-              </time>
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <RecordActions
-            id={app.id}
-            name={app.full_name}
-            archived={archived}
-            photos={app.photos?.length ?? 0}
-          />
-        </div>
+      <div className="-mt-2 flex min-h-11 items-center justify-between gap-4">
+        <Link
+          href={archived ? "/admin/prijave?arhiva=1" : "/admin/prijave"}
+          className="inline-flex h-11 items-center gap-1.5 font-semibold text-brand-ink-muted transition-colors hover:text-brand-black"
+        >
+          <ChevronLeft className="size-5" />
+          {archived ? "Arhiva" : "Prijave"}
+        </Link>
+        {next && (
+          <Link
+            href={`/admin/prijave/${next.id}`}
+            className="group inline-flex h-11 items-center gap-2 font-semibold"
+          >
+            Sljedeća nova
+            <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+          </Link>
+        )}
       </div>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
-        <aside className="space-y-4 lg:sticky lg:top-8 lg:order-last lg:self-start">
-          <Card>
-            <CardHeader title="Status" />
-            <div className="p-4 sm:p-5">
-              <StatusControl key={app.status} id={app.id} value={app.status} />
-            </div>
-          </Card>
+      <h1 className="mt-3 font-display text-[3.25rem] leading-[0.92] [overflow-wrap:anywhere] sm:text-[4.5rem]">
+        {app.full_name}
+      </h1>
+      <p className="mt-2 text-[17px] text-brand-ink-muted">
+        <span className="font-semibold text-brand-black">{app.package_name}</span>,{" "}
+        <time dateTime={app.created_at} title={dateTime.format(new Date(app.created_at))}>
+          {timeAgo(app.created_at)}
+        </time>
+        {archived && ", u arhivi"}
+      </p>
 
-          <Card>
-            <CardHeader title="Kontakt" />
-            <div className="space-y-2 p-4 sm:p-5">
-              <a href={mail} className={buttonClass("primary", "md", "w-full")}>
-                <MailIcon className="size-[18px]" />
-                Odgovori mailom
-              </a>
-              {digits && (
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={wa}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonClass("secondary", "md")}
-                  >
-                    <ChatIcon className="size-[18px]" />
-                    WhatsApp
-                  </a>
-                  <a href={`tel:+${digits}`} className={buttonClass("secondary", "md")}>
-                    <PhoneIcon className="size-[18px]" />
-                    Pozovi
-                  </a>
-                </div>
+      <div className="mt-6 flex flex-wrap gap-2.5">
+        {wa && (
+          <WhatsAppButton
+            id={app.id}
+            status={app.status}
+            href={wa}
+            className="max-sm:h-14 max-sm:w-full"
+          />
+        )}
+        {digits && (
+          <a href={`tel:+${digits}`} className={buttonClass("secondary", "md", "max-sm:flex-1")}>
+            <PhoneIcon className="size-5" />
+            Pozovi
+          </a>
+        )}
+        <a href={mail} className={buttonClass("secondary", "md", "max-sm:flex-1")}>
+          <MailIcon className="size-5" />
+          Mail
+        </a>
+      </div>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+        <aside className="space-y-8 lg:sticky lg:top-28 lg:order-last lg:self-start">
+          <section aria-labelledby="status">
+            <h2 id="status" className="mb-3 text-xl font-semibold">
+              Dokle ste stigli?
+            </h2>
+            <StatusControl key={app.status} id={app.id} value={app.status} />
+          </section>
+
+          <section aria-labelledby="biljeske-naslov">
+            <h2 id="biljeske-naslov" className="mb-3 text-xl font-semibold">
+              Bilješke
+            </h2>
+            <NotesEditor id={app.id} initial={app.admin_notes ?? ""} />
+          </section>
+
+          <section aria-labelledby="kontakt">
+            <h2 id="kontakt" className="mb-1 text-xl font-semibold">
+              Kontakt
+            </h2>
+            <ul className="divide-y divide-brand-paper-line">
+              <li className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate">{app.email}</span>
+                <CopyButton value={app.email} label="Kopiraj mail" />
+              </li>
+              {app.phone && (
+                <li className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate tabular-nums">{app.phone}</span>
+                  <CopyButton value={app.phone} label="Kopiraj broj" />
+                </li>
               )}
-              <dl className="mt-3 divide-y divide-white/[0.06] rounded-xl border border-white/[0.06]">
-                <div className="flex items-center gap-2 py-1.5 pr-1.5 pl-3.5">
-                  <dt className="sr-only">E-mail</dt>
-                  <dd className="min-w-0 flex-1 truncate text-sm text-white/80">{app.email}</dd>
-                  <CopyButton value={app.email} label="Kopiraj e-mail" />
-                </div>
-                {app.phone && (
-                  <div className="flex items-center gap-2 py-1.5 pr-1.5 pl-3.5">
-                    <dt className="sr-only">Telefon</dt>
-                    <dd className="min-w-0 flex-1 truncate text-sm text-white/80 tabular-nums">
-                      {app.phone}
-                    </dd>
-                    <CopyButton value={app.phone} label="Kopiraj broj" />
-                  </div>
-                )}
-              </dl>
-            </div>
-          </Card>
+            </ul>
+          </section>
 
-          <Card>
-            <CardHeader title="Bilješke" description="Interno, klijent ih nikad ne vidi." />
-            <div className="p-4 sm:p-5">
-              <NotesEditor id={app.id} initial={app.admin_notes ?? ""} />
-            </div>
-          </Card>
-
-          <dl className="grid grid-cols-2 gap-3 px-1 text-[12px] text-white/40">
-            <div>
-              <dt>Primljena</dt>
-              <dd className="mt-0.5 font-medium text-white/65">
-                {dateTime.format(new Date(app.created_at))}
-              </dd>
-            </div>
-            <div>
-              <dt>Zadnja izmjena</dt>
-              <dd className="mt-0.5 font-medium text-white/65">
-                {dateTime.format(new Date(app.updated_at ?? app.created_at))}
-              </dd>
-            </div>
-          </dl>
+          <div className="hidden lg:block">
+            <RecordActions
+              id={app.id}
+              name={app.full_name}
+              archived={archived}
+              photos={app.photos?.length ?? 0}
+            />
+          </div>
         </aside>
 
-        <div className="min-w-0 space-y-4 lg:space-y-6">
+        <div className="min-w-0 space-y-10">
           {photos.length > 0 && (
-            <Card>
-              <CardHeader
-                title="Slike"
-                description={`${photos.length} ${photos.length === 1 ? "slika" : photos.length < 5 ? "slike" : "slika"}, klikni za veći prikaz`}
-              />
-              <div className="p-4 sm:p-5">
-                <PhotoGallery photos={photos} name={app.full_name} />
-              </div>
-            </Card>
+            <section aria-labelledby="slike">
+              <h2 id="slike" className="mb-3 text-xl font-semibold">
+                Slike
+              </h2>
+              <PhotoGallery photos={photos} name={app.full_name} />
+            </section>
           )}
 
           {sections.map((s) => (
-            <Card key={s.title}>
-              <CardHeader title={s.title} />
-              <dl className="divide-y divide-white/[0.06]">
-                {s.rows.map((r, i) => (
-                  <div
-                    key={`${r.question}-${i}`}
-                    className="grid gap-1 px-5 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-6"
-                  >
-                    <dt className="text-[13px] text-white/50">{r.question}</dt>
-                    <dd className="text-[15px] [overflow-wrap:anywhere] whitespace-pre-line text-white/90">
-                      {r.answer || <span className="text-white/30">Bez odgovora</span>}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </Card>
+            <section key={s.title}>
+              <h2 className="mb-3 text-xl font-semibold">{s.title}</h2>
+              <Card>
+                <dl className="divide-y divide-brand-paper-line px-5 sm:px-7">
+                  {s.rows.map((r, i) => (
+                    <div key={`${r.question}-${i}`} className="py-4">
+                      <dt className="text-[15px] leading-snug text-brand-ink-muted">
+                        {r.question}
+                      </dt>
+                      <dd className="mt-1 text-[17px] leading-relaxed font-semibold [overflow-wrap:anywhere] whitespace-pre-line">
+                        {r.answer || (
+                          <span className="font-normal text-black/40">Bez odgovora</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </Card>
+            </section>
           ))}
+
+          <div className="lg:hidden">
+            <RecordActions
+              id={app.id}
+              name={app.full_name}
+              archived={archived}
+              photos={app.photos?.length ?? 0}
+            />
+          </div>
         </div>
       </div>
     </>

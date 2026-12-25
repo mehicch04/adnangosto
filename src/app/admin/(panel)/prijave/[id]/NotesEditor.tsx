@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { saveNotes } from "@/app/admin/actions";
 import { CheckIcon } from "@/components/admin/icons";
-import { Spinner } from "@/components/admin/ui";
+import { Spinner, areaClass } from "@/components/admin/ui";
 
 type State = "idle" | "dirty" | "saving" | "saved" | "error";
 
@@ -53,7 +53,7 @@ export function NotesEditor({ id, initial }: { id: string; initial: string }) {
         id="biljeske"
         value={value}
         maxLength={5000}
-        rows={6}
+        rows={5}
         placeholder="Dogovor, cijena, kad se javiti. Vidiš samo ti."
         onChange={(e) => {
           const next = e.target.value;
@@ -69,11 +69,12 @@ export function NotesEditor({ id, initial }: { id: string; initial: string }) {
             save(value);
           }
         }}
-        className="block min-h-32 w-full resize-y rounded-xl border border-white/10 bg-black/40 p-3.5 text-[14px] leading-relaxed text-white transition-[border-color,box-shadow] outline-none placeholder:text-white/30 hover:border-white/20 focus:border-brand-yellow/70 focus:ring-4 focus:ring-brand-yellow/15 focus-visible:outline-none!"
+        aria-labelledby="biljeske-naslov"
+        className={areaClass}
       />
       <p
         aria-live="polite"
-        className={`mt-2 flex h-5 items-center gap-1.5 text-xs font-medium ${state === "error" ? "text-[#ff9b8f]" : "text-white/45"}`}
+        className={`mt-2 flex min-h-5 items-center gap-1.5 text-sm ${state === "error" ? "font-semibold text-[#b3261e]" : "text-brand-ink-muted"}`}
       >
         {state === "saving" && (
           <>
@@ -83,7 +84,7 @@ export function NotesEditor({ id, initial }: { id: string; initial: string }) {
         )}
         {state === "saved" && (
           <>
-            <CheckIcon className="size-3.5 text-emerald-400" />
+            <CheckIcon className="size-4 text-[#1a5c2e]" />
             Sačuvano u {savedAt}
           </>
         )}

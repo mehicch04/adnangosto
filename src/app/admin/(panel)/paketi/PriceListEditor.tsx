@@ -1,24 +1,17 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ExternalIcon,
-  PlusIcon,
-  TrashIcon,
-} from "@/components/admin/icons";
+import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { EditorDialog } from "@/components/admin/EditorDialog";
+import { PlaceButtons } from "@/components/admin/PhotoTile";
 import { useToast } from "@/components/admin/Toaster";
-import { Button, Card, CardHeader, inputClass } from "@/components/admin/ui";
+import { Button, Card, Field, Select, inputClass } from "@/components/admin/ui";
+import { moveItem } from "@/components/admin/useReorder";
 import type { PriceGroup, PriceItem } from "@/content/packages";
 import { savePriceList } from "./actions";
 
 type Item = Required<Pick<PriceItem, "name" | "price">> & { detail: string; unit: string };
 type Group = { id: string; title: string; text: string; items: Item[] };
-
-const iconBtn =
-  "grid size-8 shrink-0 place-items-center rounded-lg text-white/45 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30";
 
 function toGroups(groups: PriceGroup[]): Group[] {
   return groups.map((g) => ({
@@ -58,12 +51,12 @@ function withIds(groups: Group[]) {
   });
 }
 
-function move<T>(list: T[], from: number, to: number) {
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
+type Service = { from: [number, number] | null; group: number; title: string; item: Item };
+
+const NEW = -1;
+const blank: Item = { name: "", detail: "", price: "", unit: "" };
+const linkClass =
+  "min-h-11 font-semibold underline decoration-brand-yellow decoration-2 underline-offset-4";
 
 export function PriceListEditor({
   initial,
@@ -75,267 +68,362 @@ export function PriceListEditor({
   online: { name: string; price: string }[];
 }) {
   const toast = useToast();
-  const [saved, setSaved] = useState(() => toGroups(initial));
-  const [groups, setGroups] = useState(saved);
+  const [groups, setGroups] = useState(() => toGroups(initial));
   const [saving, start] = useTransition();
-  const [restore, setRestore] = useState(false);
-  const dirty = JSON.stringify(groups) !== JSON.stringify(saved);
+  const [service, setService] = useState<Service | null>(null);
+  const [group, setGroup] = useState<{ index: number; title: string; text: string } | null>(null);
+  const [ask, setAsk] = useState<"restore" | "service" | "group" | null>(null);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-
-  const setGroup = (gi: number, patch: Partial<Group>) =>
-    setGroups((all) => all.map((g, i) => (i === gi ? { ...g, ...patch } : g)));
-  const setItem = (gi: number, ii: number, patch: Partial<Item>) =>
-    setGroups((all) =>
-      all.map((g, i) =>
-        i === gi
-          ? { ...g, items: g.items.map((it, j) => (j === ii ? { ...it, ...patch } : it)) }
-          : g,
-      ),
-    );
-
-  const save = (next = groups) =>
+  const save = (next: Group[], done?: () => void) =>
     start(async () => {
-      const clean = withIds(next);
+      const clean = withIds(next.filter((g) => g.items.length));
       const res = await savePriceList(clean);
       if (res.ok) {
-        setSaved(clean);
         setGroups(clean);
+        done?.();
       }
-      toast(res.message, res.ok ? "success" : "error");
+      toast(res.ok ? "Sačuvano, već je na sajtu." : res.message, res.ok ? "success" : "error");
     });
 
+  const editItem = (patch: Partial<Item>) =>
+    setService((s) => (s ? { ...s, item: { ...s.item, ...patch } } : s));
+
+  const without = (from: Service["from"]) =>
+    groups.map((g, i) =>
+      from && i === from[0] ? { ...g, items: g.items.filter((_, j) => j !== from[1]) } : g,
+    );
+
+  const saveService = () => {
+    if (!service) return;
+    const { from, group: to, title, item } = service;
+    if (!item.name.trim() || !item.price.trim() || (to === NEW && !title.trim())) {
+      toast("Upiši naziv i cijenu.", "error");
+      return;
+    }
+    let next: Group[];
+    if (from && from[0] === to)
+      next = groups.map((g, i) =>
+        i === to ? { ...g, items: g.items.map((x, j) => (j === from[1] ? item : x)) } : g,
+      );
+    else if (to === NEW) next = [...without(from), { id: "", title, text: "", items: [item] }];
+    else next = without(from).map((g, i) => (i === to ? { ...g, items: [...g.items, item] } : g));
+    save(next, () => setService(null));
+  };
+
   return (
-    <div className="mt-8 space-y-4 lg:space-y-6">
-      <Card>
-        <CardHeader
-          title="Online coaching"
-          description="Ova grupa se puni sama iz paketa. Cijene mijenjaš u kartici Paketi."
-          action={
-            <a
-              href="/cjenik"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-white/60 hover:bg-white/[0.06] hover:text-white"
-            >
-              <ExternalIcon className="size-4" />
-              Cjenik
-            </a>
-          }
-        />
-        <ul className="divide-y divide-white/[0.06]">
-          {online.map((o) => (
-            <li
-              key={o.name}
-              className="flex items-baseline justify-between gap-4 px-5 py-3 text-sm sm:px-6"
-            >
-              <span className="text-white/80">{o.name}</span>
-              <span className="font-semibold text-white tabular-nums">{o.price}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      {groups.map((g, gi) => (
-        <Card key={gi}>
-          <div className="flex items-start gap-2 border-b border-white/[0.06] px-4 py-4 sm:px-6">
-            <div className="grid min-w-0 flex-1 gap-2">
-              <input
-                aria-label="Naziv grupe"
-                value={g.title}
-                maxLength={80}
-                placeholder="Naziv grupe"
-                onChange={(e) => setGroup(gi, { title: e.target.value })}
-                className={`${inputClass} font-semibold`}
-              />
-              <input
-                aria-label="Opis grupe"
-                value={g.text}
-                maxLength={240}
-                placeholder="Jedna rečenica ispod naziva"
-                onChange={(e) => setGroup(gi, { text: e.target.value })}
-                className={`${inputClass} text-[14px] text-white/75`}
-              />
-            </div>
-            <div className="flex flex-col sm:flex-row">
-              <button
-                type="button"
-                aria-label="Grupa gore"
-                disabled={gi === 0}
-                onClick={() => setGroups((all) => move(all, gi, gi - 1))}
-                className={iconBtn}
-              >
-                <ArrowUpIcon className="size-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Grupa dolje"
-                disabled={gi === groups.length - 1}
-                onClick={() => setGroups((all) => move(all, gi, gi + 1))}
-                className={iconBtn}
-              >
-                <ArrowDownIcon className="size-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Ukloni grupu"
-                onClick={() => setGroups((all) => all.filter((_, i) => i !== gi))}
-                className={`${iconBtn} hover:text-[#ff9b8f]`}
-              >
-                <TrashIcon className="size-4" />
-              </button>
-            </div>
-          </div>
-          <ul className="divide-y divide-white/[0.06]">
-            {g.items.map((it, ii) => (
-              <li key={ii} className="flex items-start gap-2 px-4 py-3 sm:px-6">
-                <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_8rem_7rem]">
-                  <input
-                    aria-label="Usluga"
-                    placeholder="Usluga"
-                    value={it.name}
-                    maxLength={120}
-                    onChange={(e) => setItem(gi, ii, { name: e.target.value })}
-                    className={inputClass}
-                  />
-                  <input
-                    aria-label="Detalj"
-                    placeholder="Detalj, nije obavezno"
-                    value={it.detail}
-                    maxLength={200}
-                    onChange={(e) => setItem(gi, ii, { detail: e.target.value })}
-                    className={inputClass}
-                  />
-                  <input
-                    aria-label="Cijena"
-                    placeholder="50 €"
-                    value={it.price}
-                    maxLength={60}
-                    onChange={(e) => setItem(gi, ii, { price: e.target.value })}
-                    className={`${inputClass} font-semibold tabular-nums`}
-                  />
-                  <input
-                    aria-label="Jedinica"
-                    placeholder="mjesečno"
-                    value={it.unit}
-                    maxLength={60}
-                    onChange={(e) => setItem(gi, ii, { unit: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-                <div className="flex flex-col pt-0.5 sm:flex-row">
-                  <button
-                    type="button"
-                    aria-label="Stavka gore"
-                    disabled={ii === 0}
-                    onClick={() => setGroup(gi, { items: move(g.items, ii, ii - 1) })}
-                    className={iconBtn}
-                  >
-                    <ArrowUpIcon className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Stavka dolje"
-                    disabled={ii === g.items.length - 1}
-                    onClick={() => setGroup(gi, { items: move(g.items, ii, ii + 1) })}
-                    className={iconBtn}
-                  >
-                    <ArrowDownIcon className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Ukloni stavku"
-                    onClick={() => setGroup(gi, { items: g.items.filter((_, j) => j !== ii) })}
-                    className={`${iconBtn} hover:text-[#ff9b8f]`}
-                  >
-                    <TrashIcon className="size-4" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="px-4 py-3 sm:px-6">
-            <button
-              type="button"
-              disabled={g.items.length >= 30}
-              onClick={() =>
-                setGroup(gi, { items: [...g.items, { name: "", detail: "", price: "", unit: "" }] })
-              }
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
-            >
-              <PlusIcon className="size-4" />
-              Dodaj uslugu
-            </button>
-          </div>
-        </Card>
-      ))}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-[15px] text-brand-ink-muted">Klikni uslugu da je promijeniš.</p>
         <Button
           type="button"
-          variant="secondary"
-          disabled={groups.length >= 19}
           onClick={() =>
-            setGroups((all) => [
-              ...all,
-              {
-                id: "",
-                title: "",
-                text: "",
-                items: [{ name: "", detail: "", price: "", unit: "" }],
-              },
-            ])
+            setService({ from: null, group: groups.length ? 0 : NEW, title: "", item: blank })
           }
         >
-          <PlusIcon className="size-4" />
-          Nova grupa
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => setRestore(true)}>
-          Vrati početni cjenik
+          Dodaj uslugu
         </Button>
       </div>
 
-      <ConfirmDialog
-        open={restore}
-        title="Vratiti početni cjenik?"
-        text="Sve grupe i stavke ispod online paketa vraćaju se na verziju s kojom je sajt napravljen."
-        confirmLabel="Vrati"
-        tone="primary"
-        loading={saving}
-        onClose={() => setRestore(false)}
-        onConfirm={() => {
-          const next = toGroups(defaults);
-          setGroups(next);
-          setRestore(false);
-          save(next);
-        }}
-      />
+      <div className="mt-6 grid gap-9">
+        {groups.map((g, gi) => (
+          <section key={g.id || gi}>
+            <div className="mb-2 flex items-baseline justify-between gap-4">
+              <h2 className="text-xl font-semibold">{g.title}</h2>
+              <button
+                type="button"
+                className={linkClass}
+                onClick={() => setGroup({ index: gi, title: g.title, text: g.text })}
+              >
+                Uredi grupu
+              </button>
+            </div>
+            <Card className="overflow-hidden">
+              <ul className="divide-y divide-brand-paper-line">
+                {g.items.map((it, ii) => (
+                  <li key={ii}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setService({ from: [gi, ii], group: gi, title: "", item: { ...it } })
+                      }
+                      className="flex w-full items-center justify-between gap-5 px-5 py-4 text-left transition-colors hover:bg-[#fafaf8] sm:px-7"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[17px] leading-snug font-semibold">
+                          {it.name}
+                        </span>
+                        {it.detail && (
+                          <span className="block text-[15px] text-brand-ink-muted">
+                            {it.detail}
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 text-right text-[17px] font-semibold tabular-nums">
+                        {it.price}
+                        {it.unit && (
+                          <span className="block text-[15px] font-normal text-brand-ink-muted">
+                            {it.unit}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </section>
+        ))}
+      </div>
 
-      {dirty && (
-        <div className="toast-in fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6 lg:pl-[16.5rem]">
-          <div className="flex w-full max-w-md items-center gap-2 rounded-2xl border border-white/10 bg-[#161616]/95 py-2 pr-2 pl-4 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-            <span className="size-2 rounded-full bg-brand-yellow" />
-            <span className="flex-1 text-sm font-medium">Nesačuvane izmjene</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={saving}
-              onClick={() => setGroups(saved)}
-            >
-              Poništi
-            </Button>
-            <Button type="button" size="sm" loading={saving} onClick={() => save()}>
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-[#c9c9c4] pt-5 text-[15px] text-brand-ink-muted">
+        <p className="max-w-xl">
+          Cijene online paketa ({online.length}) ulaze u cjenik same, iz dijela Paketi.
+        </p>
+        <div className="flex flex-wrap gap-x-6">
+          <a
+            href="/cjenik"
+            target="_blank"
+            rel="noopener"
+            className={`${linkClass} inline-flex items-center text-brand-black`}
+          >
+            Pogledaj cjenik
+          </a>
+          <button
+            type="button"
+            className="min-h-11 font-semibold underline underline-offset-4 hover:text-brand-black"
+            onClick={() => setAsk("restore")}
+          >
+            Vrati prvobitni cjenik
+          </button>
+        </div>
+      </div>
+
+      <EditorDialog
+        open={service !== null}
+        title={service?.from ? "Uredi uslugu" : "Nova usluga"}
+        dirty={
+          service !== null &&
+          JSON.stringify(service.item) !==
+            JSON.stringify(service.from ? groups[service.from[0]]?.items[service.from[1]] : blank)
+        }
+        onClose={() => !saving && setService(null)}
+        footer={
+          <>
+            {service?.from && (
+              <Button
+                type="button"
+                variant="remove"
+                className="-ml-3"
+                disabled={saving}
+                onClick={() => setAsk("service")}
+              >
+                Obriši
+              </Button>
+            )}
+            <span className="flex-1" />
+            <Button type="button" onClick={saveService} loading={saving}>
               Sačuvaj
             </Button>
+          </>
+        }
+      >
+        {service && (
+          <div className="grid gap-6">
+            <Field label="Naziv" htmlFor="u-name">
+              <input
+                id="u-name"
+                className={inputClass}
+                value={service.item.name}
+                maxLength={120}
+                placeholder="npr. Konzultacije do 30 minuta"
+                onChange={(e) => editItem({ name: e.target.value })}
+              />
+            </Field>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Cijena" htmlFor="u-price">
+                <input
+                  id="u-price"
+                  className={`${inputClass} font-semibold`}
+                  value={service.item.price}
+                  maxLength={60}
+                  placeholder="npr. 30 do 50 €"
+                  onChange={(e) => editItem({ price: e.target.value })}
+                />
+              </Field>
+              <Field label="Uz cijenu" htmlFor="u-unit" hint="Nije obavezno.">
+                <input
+                  id="u-unit"
+                  className={inputClass}
+                  value={service.item.unit}
+                  maxLength={60}
+                  placeholder="npr. mjesečno"
+                  onChange={(e) => editItem({ unit: e.target.value })}
+                />
+              </Field>
+            </div>
+            <Field label="Kratak opis" htmlFor="u-detail" hint="Nije obavezno.">
+              <input
+                id="u-detail"
+                className={inputClass}
+                value={service.item.detail}
+                maxLength={200}
+                placeholder="npr. Jedan termin"
+                onChange={(e) => editItem({ detail: e.target.value })}
+              />
+            </Field>
+            <Field label="Grupa" htmlFor="u-group">
+              <Select
+                id="u-group"
+                value={service.group}
+                onChange={(e) => setService({ ...service, group: Number(e.target.value) })}
+              >
+                {groups.map((g, i) => (
+                  <option key={g.id || i} value={i}>
+                    {g.title}
+                  </option>
+                ))}
+                {groups.length < 19 && <option value={NEW}>Nova grupa</option>}
+              </Select>
+            </Field>
+            {service.group === NEW && (
+              <Field label="Naziv nove grupe" htmlFor="u-title">
+                <input
+                  id="u-title"
+                  className={inputClass}
+                  value={service.title}
+                  maxLength={80}
+                  onChange={(e) => setService({ ...service, title: e.target.value })}
+                />
+              </Field>
+            )}
+            {service.from && service.from[0] === service.group && (
+              <PlaceButtons
+                index={service.from[1]}
+                count={groups[service.group].items.length}
+                disabled={saving}
+                onMove={(to) => {
+                  const [gi, ii] = service.from!;
+                  save(
+                    groups.map((g, i) =>
+                      i === gi ? { ...g, items: moveItem(g.items, ii, to) } : g,
+                    ),
+                    () => setService((s) => (s ? { ...s, from: [gi, to] } : s)),
+                  );
+                }}
+              />
+            )}
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </EditorDialog>
+
+      <EditorDialog
+        open={group !== null}
+        title="Uredi grupu"
+        dirty={
+          group !== null &&
+          (group.title !== groups[group.index]?.title || group.text !== groups[group.index]?.text)
+        }
+        onClose={() => !saving && setGroup(null)}
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="remove"
+              className="-ml-3"
+              disabled={saving}
+              onClick={() => setAsk("group")}
+            >
+              Obriši grupu
+            </Button>
+            <span className="flex-1" />
+            <Button
+              type="button"
+              loading={saving}
+              disabled={!group?.title.trim()}
+              onClick={() =>
+                group &&
+                save(
+                  groups.map((g, i) =>
+                    i === group.index ? { ...g, title: group.title, text: group.text } : g,
+                  ),
+                  () => setGroup(null),
+                )
+              }
+            >
+              Sačuvaj
+            </Button>
+          </>
+        }
+      >
+        {group && (
+          <div className="grid gap-6">
+            <Field label="Naziv" htmlFor="gr-title">
+              <input
+                id="gr-title"
+                className={inputClass}
+                value={group.title}
+                maxLength={80}
+                onChange={(e) => setGroup({ ...group, title: e.target.value })}
+              />
+            </Field>
+            <Field label="Rečenica ispod naziva" htmlFor="gr-text" hint="Nije obavezno.">
+              <input
+                id="gr-text"
+                className={inputClass}
+                value={group.text}
+                maxLength={240}
+                onChange={(e) => setGroup({ ...group, text: e.target.value })}
+              />
+            </Field>
+            <PlaceButtons
+              index={group.index}
+              count={groups.length}
+              disabled={saving}
+              onMove={(to) =>
+                save(moveItem(groups, group.index, to), () =>
+                  setGroup((g) => (g ? { ...g, index: to } : g)),
+                )
+              }
+            />
+          </div>
+        )}
+      </EditorDialog>
+
+      <ConfirmDialog
+        open={ask !== null}
+        title={
+          ask === "restore"
+            ? "Vratiti prvobitni cjenik?"
+            : ask === "group"
+              ? "Obrisati grupu?"
+              : "Obrisati uslugu?"
+        }
+        text={
+          ask === "restore"
+            ? "Sve usluge i cijene na ovoj stranici vraćaju se na verziju s kojom je sajt napravljen."
+            : ask === "group"
+              ? "Brišu se i sve usluge u ovoj grupi."
+              : "Usluga nestaje iz cjenika na sajtu."
+        }
+        confirmLabel={ask === "restore" ? "Vrati" : "Obriši"}
+        tone={ask === "restore" ? "primary" : "danger"}
+        loading={saving}
+        onClose={() => setAsk(null)}
+        onConfirm={() => {
+          const done = () => {
+            setService(null);
+            setGroup(null);
+          };
+          if (ask === "restore") save(toGroups(defaults), done);
+          if (ask === "service" && service?.from) save(without(service.from), done);
+          if (ask === "group" && group)
+            save(
+              groups.filter((_, i) => i !== group.index),
+              done,
+            );
+          setAsk(null);
+        }}
+      />
+    </>
   );
 }

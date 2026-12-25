@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signIn, type LoginState } from "@/app/admin/actions";
-import { AlertIcon, EyeIcon, EyeOffIcon } from "@/components/admin/icons";
+import { EyeIcon, EyeOffIcon } from "@/components/admin/icons";
 import { Button, Field, inputClass } from "@/components/admin/ui";
 
 export function LoginForm() {
@@ -20,7 +20,7 @@ export function LoginForm() {
           autoComplete="email"
           autoFocus
           aria-invalid={Boolean(state.error)}
-          className={`${inputClass} h-12`}
+          className={inputClass}
         />
       </Field>
       <Field label="Lozinka" htmlFor="password">
@@ -32,29 +32,25 @@ export function LoginForm() {
             required
             autoComplete="current-password"
             aria-invalid={Boolean(state.error)}
-            className={`${inputClass} h-12 pr-12`}
+            className={`${inputClass} pr-12`}
           />
           <button
             type="button"
             aria-label={show ? "Sakrij lozinku" : "Prikaži lozinku"}
             onClick={() => setShow((v) => !v)}
-            className="absolute inset-y-0 right-1.5 my-auto grid size-9 place-items-center rounded-lg text-white/45 hover:text-white"
+            className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-full text-brand-ink-muted hover:text-brand-black"
           >
-            {show ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
+            {show ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
           </button>
         </div>
       </Field>
       {state.error && (
-        <p
-          role="alert"
-          className="flex items-center gap-2.5 rounded-xl border border-[#ff6b5a]/25 bg-[#ff6b5a]/10 px-3.5 py-3 text-sm font-medium text-[#ffb3a8]"
-        >
-          <AlertIcon className="size-5 shrink-0" />
+        <p role="alert" className="font-semibold text-[#b3261e]">
           {state.error}
         </p>
       )}
-      <Button type="submit" loading={pending} className="mt-1 h-12 text-[15px]">
-        {pending ? "Ulazim..." : "Uđi u panel"}
+      <Button type="submit" loading={pending} size="lg" className="mt-1">
+        Uđi
       </Button>
     </form>
   );

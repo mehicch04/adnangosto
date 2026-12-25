@@ -35,16 +35,16 @@ export function Toaster({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-[80] flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:px-6"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[80] flex flex-col items-center gap-2 px-4 lg:bottom-6"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
-            className="toast-in pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-[#161616]/95 py-3 pr-2 pl-4 text-sm font-medium text-white shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+            className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-brand-black py-3 pr-2 pl-5 text-base font-semibold text-white"
           >
             {t.tone === "success" ? (
-              <CheckCircleIcon className="size-5 shrink-0 text-emerald-400" />
+              <CheckCircleIcon className="size-5 shrink-0 text-brand-yellow" />
             ) : (
               <AlertIcon className="size-5 shrink-0 text-[#ff9b8f]" />
             )}
@@ -53,7 +53,7 @@ export function Toaster({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Zatvori obavještenje"
               onClick={() => dismiss(t.id)}
-              className="grid size-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
+              className="grid size-10 place-items-center rounded-full text-white/70 hover:text-white"
             >
               <XIcon className="size-4" />
             </button>

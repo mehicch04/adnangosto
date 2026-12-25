@@ -10,8 +10,6 @@ import { getTexts } from "@/lib/content/texts";
 
 type Props = { params: Promise<{ paket: string }> };
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return packages.map((p) => ({ paket: p.slug }));
 }
@@ -22,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: pkg ? `Prijava, ${pkg.name}` : "Prijava",
     description: pkg ? `Upitnik za prijavu: ${pkg.name}. ${pkg.checkIn}.` : undefined,
+    alternates: { canonical: `/prijava/${paket}` },
   };
 }
 

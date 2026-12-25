@@ -1,21 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { EditorDialog } from "@/components/admin/EditorDialog";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  ChevronLeft,
-  ChevronRight,
-  ExternalIcon,
-  EyeIcon,
-  EyeOffIcon,
-  GripIcon,
+  ChevronDown,
   PlusIcon,
-  StarIcon,
   TrashIcon,
 } from "@/components/admin/icons";
+import { PlaceButtons } from "@/components/admin/PhotoTile";
 import { useToast } from "@/components/admin/Toaster";
-import { Button, Card, CardHeader, Field, Spinner, inputClass } from "@/components/admin/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Field,
+  Label,
+  Switch,
+  areaClass,
+  iconButton,
+  inputClass,
+} from "@/components/admin/ui";
+import { moveItem } from "@/components/admin/useReorder";
 import { TickIcon } from "@/components/ui/icons";
 import { formatPrice, packageCompare, type PackageSlug } from "@/content/packages";
 import { savePackage, savePackageOrder, setPackageFeatured, setPackageVisible } from "./actions";
@@ -53,40 +60,18 @@ function fieldsOf(p: EditorPackage): PackageFields {
 }
 
 const same = (a: PackageFields, b: PackageFields) => JSON.stringify(a) === JSON.stringify(b);
-const areaClass = `${inputClass} h-auto min-h-20 resize-y py-2.5 leading-snug`;
-const iconBtn =
-  "grid size-8 shrink-0 place-items-center rounded-lg text-white/45 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30";
-
-function move<T>(list: T[], from: number, to: number) {
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
-
-function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
-  return (
-    <fieldset className="border-t border-white/[0.06] px-5 py-5 first:border-t-0 sm:px-6">
-      <legend className="sr-only">{title}</legend>
-      <p className="text-[13px] font-bold tracking-[0.14em] text-brand-yellow uppercase">{title}</p>
-      <p className="mt-1 text-[13px] text-white/45">{hint}</p>
-      <div className="mt-5 grid gap-4">{children}</div>
-    </fieldset>
-  );
-}
-
 function Preview({ p }: { p: EditorPackage }) {
   const ribbon = p.badge || (p.featured ? "Najpopularnije" : "");
   const price = formatPrice(Number.isFinite(p.price) ? p.price : 0);
   return (
-    <div className="rounded-2xl bg-brand-paper p-4 pt-7 text-brand-black sm:p-5 sm:pt-8">
+    <div className="rounded-2xl bg-brand-paper p-5 pt-8">
       <div className="relative rounded-2xl border border-brand-paper-line bg-white p-6">
         {ribbon && (
-          <span className="absolute -top-3 right-6 rounded-full bg-brand-black px-3 py-1 text-[11px] font-bold tracking-[0.12em] text-white uppercase">
+          <span className="absolute -top-3 right-6 rounded-full bg-brand-black px-3 py-1 text-xs font-semibold text-white">
             {ribbon}
           </span>
         )}
-        <p className="text-xs font-bold tracking-[0.14em] text-brand-ink-muted uppercase">
+        <p className="text-sm font-semibold text-brand-ink-muted">
           {packageCompare[p.slug as PackageSlug]?.tag}
         </p>
         <h3 className="mt-4 font-display text-[2.4rem] leading-[0.9]">
@@ -112,14 +97,6 @@ function Preview({ p }: { p: EditorPackage }) {
           ))}
         </ul>
       </div>
-      <div className="mt-4 rounded-xl bg-brand-black px-4 py-3 text-white">
-        <p className="text-[11px] font-bold tracking-[0.14em] text-white/40 uppercase">U meniju</p>
-        <p className="mt-1.5 flex items-baseline justify-between gap-3">
-          <span className="font-semibold">{p.shortName || p.name}</span>
-          <span className="font-display text-xl text-brand-yellow">{price}</span>
-        </p>
-        <p className="mt-1 line-clamp-2 text-[13px] text-white/55">{p.tagline}</p>
-      </div>
     </div>
   );
 }
@@ -127,289 +104,158 @@ function Preview({ p }: { p: EditorPackage }) {
 export function PackagesEditor({ initial }: { initial: EditorPackage[] }) {
   const toast = useToast();
   const [list, setList] = useState(initial);
-  const [drafts, setDrafts] = useState<Record<string, PackageFields>>(() =>
-    Object.fromEntries(initial.map((p) => [p.slug, fieldsOf(p)])),
-  );
-  const [selected, setSelected] = useState(initial[0]?.slug ?? "");
-  const [busy, setBusy] = useState<string | null>(null);
+  const [draft, setDraft] = useState<EditorPackage | null>(null);
   const [saving, startSave] = useTransition();
-  const [dragging, setDragging] = useState<string | null>(null);
-  const dragStart = useRef<string[]>([]);
-  const editor = useRef<HTMLDivElement>(null);
+  const [moving, startMove] = useTransition();
 
-  const current = list.find((p) => p.slug === selected) ?? list[0];
-  const draft = drafts[current.slug];
-  const dirty = !same(draft, fieldsOf(current));
-  const live: EditorPackage = { ...current, ...draft };
-  const dirtyCount = list.filter((p) => !same(drafts[p.slug], fieldsOf(p))).length;
+  const place = draft ? list.findIndex((p) => p.slug === draft.slug) : -1;
+  const update = (patch: Partial<EditorPackage>) => setDraft((d) => (d ? { ...d, ...patch } : d));
 
-  const update = (patch: Partial<PackageFields>) =>
-    setDrafts((d) => ({ ...d, [current.slug]: { ...d[current.slug], ...patch } }));
-
-  useEffect(() => {
-    if (!dirtyCount) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirtyCount]);
-
-  const persistOrder = async (next: EditorPackage[], prev: EditorPackage[]) => {
-    setBusy("order");
-    const res = await savePackageOrder(next.map((p) => p.slug));
-    setBusy(null);
-    if (!res.ok) setList(prev);
-    toast(res.message, res.ok ? "success" : "error");
-  };
-
-  const shift = (slug: string, dir: -1 | 1) => {
-    const from = list.findIndex((p) => p.slug === slug);
-    const to = from + dir;
-    if (to < 0 || to >= list.length) return;
+  const move = (to: number) => {
     const prev = list;
-    const next = move(list, from, to);
+    const next = moveItem(list, place, to);
     setList(next);
-    void persistOrder(next, prev);
-  };
-
-  const toggle = async (slug: string, kind: "visible" | "featured") => {
-    const pkg = list.find((p) => p.slug === slug);
-    if (!pkg) return;
-    const prev = list;
-    const value = !pkg[kind];
-    setList((l) =>
-      l.map((p) => {
-        if (kind === "featured")
-          return p.slug === slug
-            ? { ...p, featured: value, visible: value ? true : p.visible }
-            : { ...p, featured: value ? false : p.featured };
-        return p.slug === slug ? { ...p, visible: value, featured: value ? p.featured : false } : p;
-      }),
-    );
-    setBusy(`${kind}:${slug}`);
-    const res =
-      kind === "visible"
-        ? await setPackageVisible(slug, value)
-        : await setPackageFeatured(slug, value);
-    setBusy(null);
-    if (!res.ok) setList(prev);
-    toast(res.message, res.ok ? "success" : "error");
-  };
-
-  const save = () =>
-    startSave(async () => {
-      const res = await savePackage({ slug: current.slug, ...draft });
-      if (res.ok) setList((l) => l.map((p) => (p.slug === current.slug ? { ...p, ...draft } : p)));
+    startMove(async () => {
+      const res = await savePackageOrder(next.map((p) => p.slug));
+      if (!res.ok) setList(prev);
       toast(res.message, res.ok ? "success" : "error");
     });
+  };
 
-  const reset = () => update(fieldsOf(current));
+  const save = () => {
+    if (!draft) return;
+    const before = list[place];
+    startSave(async () => {
+      const steps = [
+        !same(fieldsOf(draft), fieldsOf(before)) &&
+          (() => savePackage({ slug: draft.slug, ...fieldsOf(draft) })),
+        draft.visible !== before.visible && (() => setPackageVisible(draft.slug, draft.visible)),
+        draft.featured !== before.featured &&
+          (() => setPackageFeatured(draft.slug, draft.featured)),
+      ];
+      for (const step of steps) {
+        if (!step) continue;
+        const res = await step();
+        if (!res.ok) {
+          toast(res.message, "error");
+          return;
+        }
+      }
+      setList((all) =>
+        all.map((p) =>
+          p.slug === draft.slug
+            ? { ...draft, featured: draft.featured && draft.visible }
+            : { ...p, featured: draft.featured ? false : p.featured },
+        ),
+      );
+      setDraft(null);
+      toast("Sačuvano, već je na sajtu.");
+    });
+  };
 
   return (
     <>
-      <Card className="mt-8">
-        <CardHeader
-          title="Redoslijed i vidljivost"
-          description="Ovim redom se paketi prikazuju na početnoj, u meniju i u cjeniku. Prevuci karticu ili koristi strelice."
-          action={busy === "order" ? <Spinner className="size-4 text-white/50" /> : undefined}
-        />
-        <ol className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
-          {list.map((p, i) => {
-            const on = p.slug === current.slug;
-            const changed = !same(drafts[p.slug], fieldsOf(p));
-            return (
-              <li
-                key={p.slug}
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.effectAllowed = "move";
-                  dragStart.current = list.map((x) => x.slug);
-                  setDragging(p.slug);
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  if (!dragging || dragging === p.slug) return;
-                  setList((l) =>
-                    move(
-                      l,
-                      l.findIndex((x) => x.slug === dragging),
-                      l.findIndex((x) => x.slug === p.slug),
-                    ),
-                  );
-                }}
-                onDragEnd={() => {
-                  setDragging(null);
-                  const before = dragStart.current;
-                  if (before.join() === list.map((x) => x.slug).join()) return;
-                  const prev = before.map((s) => list.find((x) => x.slug === s)!);
-                  void persistOrder(list, prev);
-                }}
-                className={`group relative rounded-2xl border p-3.5 transition-[border-color,background-color,opacity,transform] ${
-                  on
-                    ? "border-brand-yellow/70 bg-brand-yellow/[0.06]"
-                    : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
-                } ${dragging === p.slug ? "scale-[0.98] opacity-50" : ""} ${p.visible ? "" : "opacity-60"}`}
+      <p className="mt-6 text-[15px] text-brand-ink-muted">
+        Klikni paket da promijeniš cijenu ili tekst.
+      </p>
+      <Card className="mt-4 overflow-hidden">
+        <ul className="divide-y divide-brand-paper-line">
+          {list.map((p) => (
+            <li key={p.slug}>
+              <button
+                type="button"
+                onClick={() => setDraft({ ...p })}
+                className="flex w-full items-center gap-5 px-5 py-5 text-left transition-colors hover:bg-[#fafaf8] sm:px-7 sm:py-6"
               >
-                <div className="flex items-center gap-1">
-                  <span
-                    className="grid size-8 cursor-grab place-items-center rounded-lg text-white/35 active:cursor-grabbing"
-                    aria-hidden="true"
-                  >
-                    <GripIcon className="size-4" />
-                  </span>
-                  <span className="font-display text-xl leading-none text-white/35 tabular-nums">
-                    {i + 1}
-                  </span>
-                  <span className="ml-auto flex">
-                    <button
-                      type="button"
-                      aria-label={`Pomjeri ${p.name} ranije`}
-                      disabled={i === 0 || busy === "order"}
-                      onClick={() => shift(p.slug, -1)}
-                      className={iconBtn}
-                    >
-                      <ChevronLeft className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Pomjeri ${p.name} kasnije`}
-                      disabled={i === list.length - 1 || busy === "order"}
-                      onClick={() => shift(p.slug, 1)}
-                      className={iconBtn}
-                    >
-                      <ChevronRight className="size-4" />
-                    </button>
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelected(p.slug);
-                    if (window.innerWidth < 1024)
-                      editor.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                  aria-pressed={on}
-                  className="mt-2 block w-full rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/60 focus-visible:outline-none!"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold">{p.name}</span>
-                    {changed && (
-                      <span
-                        title="Nesačuvane izmjene"
-                        className="size-2 shrink-0 rounded-full bg-brand-yellow"
-                      />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className="text-xl leading-tight font-semibold">{p.name}</span>
+                    {p.featured && (
+                      <Badge className="bg-brand-yellow text-brand-black">Najpopularnije</Badge>
                     )}
+                    {!p.visible && <Badge className="bg-[#e6e6e2]">Sakriven</Badge>}
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-white/50">
-                    {formatPrice(p.price)} {p.priceUnit}
+                  <span className="mt-1 line-clamp-2 text-[15px] leading-snug text-brand-ink-muted">
+                    {p.audience}
                   </span>
-                </button>
-                <div className="mt-3 flex gap-1.5">
-                  <button
-                    type="button"
-                    aria-pressed={p.visible}
-                    disabled={busy !== null}
-                    onClick={() => toggle(p.slug, "visible")}
-                    className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border text-[12px] font-semibold transition-colors disabled:cursor-wait ${
-                      p.visible
-                        ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/15"
-                        : "border-white/10 text-white/50 hover:text-white"
-                    }`}
-                  >
-                    {busy === `visible:${p.slug}` ? (
-                      <Spinner className="size-3.5" />
-                    ) : p.visible ? (
-                      <EyeIcon className="size-3.5" />
-                    ) : (
-                      <EyeOffIcon className="size-3.5" />
-                    )}
-                    {p.visible ? "Vidljiv" : "Sakriven"}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={p.featured}
-                    aria-label={
-                      p.featured ? "Skini oznaku najpopularnije" : "Označi kao najpopularnije"
-                    }
-                    title={p.featured ? "Najpopularnije" : "Označi kao najpopularnije"}
-                    disabled={busy !== null}
-                    onClick={() => toggle(p.slug, "featured")}
-                    className={`grid h-8 w-9 place-items-center rounded-lg border transition-colors disabled:cursor-wait ${
-                      p.featured
-                        ? "border-brand-yellow/40 bg-brand-yellow/15 text-brand-yellow"
-                        : "border-white/10 text-white/45 hover:text-white"
-                    }`}
-                  >
-                    {busy === `featured:${p.slug}` ? (
-                      <Spinner className="size-3.5" />
-                    ) : (
-                      <StarIcon filled={p.featured} className="size-4" />
-                    )}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-display text-4xl leading-none sm:text-5xl">
+                    {formatPrice(p.price)}
+                  </span>
+                  <span className="block text-[15px] text-brand-ink-muted">{p.priceUnit}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </Card>
 
-      <div
-        ref={editor}
-        className="mt-4 grid scroll-mt-20 gap-4 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-6"
+      <EditorDialog
+        open={draft !== null}
+        wide
+        dirty={place >= 0 && JSON.stringify(draft) !== JSON.stringify(list[place])}
+        title={draft?.name || "Paket"}
+        onClose={() => !saving && setDraft(null)}
+        footer={
+          <>
+            <a
+              href={`/paketi/${draft?.slug ?? ""}`}
+              target="_blank"
+              rel="noopener"
+              className="flex min-h-11 items-center font-semibold underline decoration-brand-yellow decoration-2 underline-offset-4"
+            >
+              Pogledaj na sajtu
+            </a>
+            <span className="flex-1" />
+            <Button
+              type="button"
+              variant="ghost"
+              className="max-sm:hidden"
+              onClick={() => setDraft(null)}
+              disabled={saving}
+            >
+              Odustani
+            </Button>
+            <Button type="button" onClick={save} loading={saving}>
+              Sačuvaj
+            </Button>
+          </>
+        }
       >
-        <Card className="min-w-0">
-          <CardHeader
-            title={live.name || "Paket"}
-            description={live.visible ? "Vidljiv na sajtu" : "Sakriven, posjetioci ga ne vide"}
-            action={
-              <a
-                href={`/paketi/${current.slug}`}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-white/60 hover:bg-white/[0.06] hover:text-white"
-              >
-                <ExternalIcon className="size-4" />
-                Na sajtu
-              </a>
-            }
-          />
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              save();
-            }}
-          >
-            <Section title="Kartica" hint="Ovo se vidi na početnoj u sekciji paketa.">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Naziv" htmlFor="name">
+        {draft && (
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid content-start gap-6">
+              <div className="grid grid-cols-[8rem_minmax(0,1fr)] gap-4">
+                <Field label="Cijena u €" htmlFor="price">
                   <input
-                    id="name"
-                    value={draft.name}
-                    maxLength={60}
-                    required
-                    onChange={(e) => update({ name: e.target.value })}
-                    className={inputClass}
+                    id="price"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={1}
+                    value={Number.isFinite(draft.price) ? draft.price : ""}
+                    onChange={(e) => update({ price: e.target.valueAsNumber })}
+                    className={`${inputClass} text-xl font-semibold tabular-nums`}
                   />
                 </Field>
-                <Field
-                  label="Oznaka"
-                  htmlFor="badge"
-                  hint="Mala oznaka na vrhu kartice. Može ostati prazno."
-                >
+                <Field label="Uz cijenu" htmlFor="priceUnit">
                   <input
-                    id="badge"
-                    value={draft.badge}
-                    maxLength={30}
-                    onChange={(e) => update({ badge: e.target.value })}
+                    id="priceUnit"
+                    value={draft.priceUnit}
+                    maxLength={40}
+                    placeholder="npr. mjesečno"
+                    onChange={(e) => update({ priceUnit: e.target.value })}
                     className={inputClass}
                   />
                 </Field>
               </div>
-              <Field label="Check-in" htmlFor="checkIn" hint="Ide u cjenik i na stranicu paketa.">
+              <Field label="Naziv" htmlFor="name">
                 <input
-                  id="checkIn"
-                  value={draft.checkIn}
+                  id="name"
+                  value={draft.name}
                   maxLength={60}
-                  onChange={(e) => update({ checkIn: e.target.value })}
+                  onChange={(e) => update({ name: e.target.value })}
                   className={inputClass}
                 />
               </Field>
@@ -420,47 +266,11 @@ export function PackagesEditor({ initial }: { initial: EditorPackage[] }) {
                   maxLength={220}
                   rows={2}
                   onChange={(e) => update({ audience: e.target.value })}
-                  className={areaClass}
-                />
-              </Field>
-              <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <Field label="Cijena u €" htmlFor="price">
-                  <input
-                    id="price"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    step={1}
-                    value={Number.isFinite(draft.price) ? draft.price : ""}
-                    onChange={(e) => update({ price: e.target.valueAsNumber })}
-                    className={`${inputClass} tabular-nums`}
-                  />
-                </Field>
-                <Field
-                  label="Uz cijenu"
-                  htmlFor="priceUnit"
-                  hint="Npr. mjesečno ili za 12 sedmica."
-                >
-                  <input
-                    id="priceUnit"
-                    value={draft.priceUnit}
-                    maxLength={40}
-                    onChange={(e) => update({ priceUnit: e.target.value })}
-                    className={inputClass}
-                  />
-                </Field>
-              </div>
-              <Field label="Napomena o plaćanju" htmlFor="priceNote">
-                <input
-                  id="priceNote"
-                  value={draft.priceNote}
-                  maxLength={120}
-                  onChange={(e) => update({ priceNote: e.target.value })}
-                  className={inputClass}
+                  className={`${areaClass} min-h-20`}
                 />
               </Field>
               <ListField
-                label="Stavke s kvačicom"
+                label="Šta je uključeno"
                 items={draft.features}
                 max={6}
                 addLabel="Dodaj stavku"
@@ -476,92 +286,134 @@ export function PackagesEditor({ initial }: { initial: EditorPackage[] }) {
                 )}
                 empty=""
               />
-            </Section>
 
-            <Section title="Meni i opis" hint="Kratki naziv i opis idu u padajući meni.">
-              <Field
-                label="Kratki naziv"
-                htmlFor="shortName"
-                hint="Ako je prazno, koristi se naziv."
-              >
-                <input
-                  id="shortName"
-                  value={draft.shortName}
-                  maxLength={40}
-                  onChange={(e) => update({ shortName: e.target.value })}
-                  className={inputClass}
+              <div className="divide-y divide-brand-paper-line border-y border-brand-paper-line">
+                <Switch
+                  label="Vidljiv na sajtu"
+                  checked={draft.visible}
+                  onChange={(visible) => update({ visible, featured: visible && draft.featured })}
                 />
-              </Field>
-              <Field label="Kratki opis" htmlFor="tagline">
-                <textarea
-                  id="tagline"
-                  value={draft.tagline}
-                  maxLength={220}
-                  rows={2}
-                  onChange={(e) => update({ tagline: e.target.value })}
-                  className={areaClass}
+                <Switch
+                  label="Najpopularniji paket"
+                  hint="Samo jedan paket može imati ovu oznaku."
+                  checked={draft.featured}
+                  onChange={(featured) => update({ featured, visible: featured || draft.visible })}
                 />
-              </Field>
-            </Section>
+              </div>
 
-            <Section title="Šta dobijaš" hint="Blokovi na stranici paketa, ispod naslova.">
-              <ListField
-                label="Stavke"
-                items={draft.includes}
-                max={8}
-                addLabel="Dodaj blok"
-                onChange={(includes) => update({ includes })}
-                empty={{ title: "", text: "" }}
-                render={(value, set, i) => (
-                  <div className="grid gap-2">
-                    <input
-                      aria-label={`Naslov bloka ${i + 1}`}
-                      placeholder="Naslov"
-                      value={value.title}
-                      maxLength={80}
-                      onChange={(e) => set({ ...value, title: e.target.value })}
-                      className={`${inputClass} font-semibold`}
-                    />
-                    <textarea
-                      aria-label={`Tekst bloka ${i + 1}`}
-                      placeholder="Tekst"
-                      value={value.text}
-                      maxLength={400}
-                      rows={2}
-                      onChange={(e) => set({ ...value, text: e.target.value })}
-                      className={areaClass}
-                    />
-                  </div>
-                )}
+              <PlaceButtons
+                index={place}
+                count={list.length}
+                disabled={moving || saving}
+                onMove={move}
               />
-            </Section>
-            <button type="submit" hidden />
-          </form>
-        </Card>
 
-        <div className="lg:sticky lg:top-8 lg:self-start">
-          <p className="mb-2 px-1 text-[12px] font-semibold tracking-[0.14em] text-white/40 uppercase">
-            Pregled uživo
-          </p>
-          <Preview p={live} />
-        </div>
-      </div>
+              <More title="Meni i napomene">
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <Field label="Naziv u meniju" htmlFor="shortName" hint="Kraći naziv, ako treba.">
+                    <input
+                      id="shortName"
+                      value={draft.shortName}
+                      maxLength={40}
+                      onChange={(e) => update({ shortName: e.target.value })}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Oznaka na kartici" htmlFor="badge" hint="Može ostati prazno.">
+                    <input
+                      id="badge"
+                      value={draft.badge}
+                      maxLength={30}
+                      onChange={(e) => update({ badge: e.target.value })}
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+                <Field label="Opis u meniju" htmlFor="tagline">
+                  <textarea
+                    id="tagline"
+                    value={draft.tagline}
+                    maxLength={220}
+                    rows={2}
+                    onChange={(e) => update({ tagline: e.target.value })}
+                    className={`${areaClass} min-h-20`}
+                  />
+                </Field>
+                <Field label="Napomena o plaćanju" htmlFor="priceNote">
+                  <input
+                    id="priceNote"
+                    value={draft.priceNote}
+                    maxLength={120}
+                    onChange={(e) => update({ priceNote: e.target.value })}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Koliko često je check-in" htmlFor="checkIn">
+                  <input
+                    id="checkIn"
+                    value={draft.checkIn}
+                    maxLength={60}
+                    onChange={(e) => update({ checkIn: e.target.value })}
+                    className={inputClass}
+                  />
+                </Field>
+              </More>
 
-      {dirty && (
-        <div className="toast-in fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6 lg:pl-[16.5rem]">
-          <div className="flex w-full max-w-md items-center gap-2 rounded-2xl border border-white/10 bg-[#161616]/95 py-2 pr-2 pl-4 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-            <span className="size-2 rounded-full bg-brand-yellow" />
-            <span className="flex-1 text-sm font-medium">Nesačuvane izmjene</span>
-            <Button type="button" variant="ghost" size="sm" onClick={reset} disabled={saving}>
-              Poništi
-            </Button>
-            <Button type="button" size="sm" onClick={save} loading={saving}>
-              Sačuvaj
-            </Button>
+              <More title="Tekst na stranici paketa">
+                <ListField
+                  label="Šta dobijaš"
+                  items={draft.includes}
+                  max={8}
+                  addLabel="Dodaj dio"
+                  onChange={(includes) => update({ includes })}
+                  empty={{ title: "", text: "" }}
+                  render={(value, set, i) => (
+                    <div className="grid gap-2">
+                      <input
+                        aria-label={`Naslov ${i + 1}`}
+                        placeholder="Naslov"
+                        value={value.title}
+                        maxLength={80}
+                        onChange={(e) => set({ ...value, title: e.target.value })}
+                        className={`${inputClass} font-semibold`}
+                      />
+                      <textarea
+                        aria-label={`Tekst ${i + 1}`}
+                        placeholder="Tekst"
+                        value={value.text}
+                        maxLength={400}
+                        rows={2}
+                        onChange={(e) => set({ ...value, text: e.target.value })}
+                        className={`${areaClass} min-h-20`}
+                      />
+                    </div>
+                  )}
+                />
+              </More>
+            </div>
+
+            <div className="hidden lg:block">
+              <div className="sticky top-0">
+                <Label>Ovako izgleda na sajtu</Label>
+                <Preview p={draft} />
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </EditorDialog>
     </>
+  );
+}
+
+function More({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group border-b border-brand-paper-line pb-6">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown className="size-5 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="mt-4 grid gap-6">{children}</div>
+    </details>
   );
 }
 
@@ -584,40 +436,40 @@ function ListField<T>({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[13px] font-semibold text-white/80">{label}</p>
+      <Label>{label}</Label>
       <ul className="grid gap-2">
         {items.map((item, i) => (
           <li key={i} className="flex items-start gap-1.5">
             <div className="min-w-0 flex-1">
               {render(item, (v) => onChange(items.map((x, j) => (j === i ? v : x))), i)}
             </div>
-            <div className="flex flex-col pt-0.5 sm:flex-row">
+            <div className="flex pt-1">
               <button
                 type="button"
                 aria-label="Gore"
                 disabled={i === 0}
-                onClick={() => onChange(move(items, i, i - 1))}
-                className={iconBtn}
+                onClick={() => onChange(moveItem(items, i, i - 1))}
+                className={`${iconButton} max-sm:hidden`}
               >
-                <ArrowUpIcon className="size-4" />
+                <ArrowUpIcon className="size-5" />
               </button>
               <button
                 type="button"
                 aria-label="Dolje"
                 disabled={i === items.length - 1}
-                onClick={() => onChange(move(items, i, i + 1))}
-                className={iconBtn}
+                onClick={() => onChange(moveItem(items, i, i + 1))}
+                className={`${iconButton} max-sm:hidden`}
               >
-                <ArrowDownIcon className="size-4" />
+                <ArrowDownIcon className="size-5" />
               </button>
               <button
                 type="button"
                 aria-label="Ukloni"
                 disabled={items.length <= 1}
                 onClick={() => onChange(items.filter((_, j) => j !== i))}
-                className={`${iconBtn} hover:text-[#ff9b8f]`}
+                className={`${iconButton} hover:text-[#b3261e]`}
               >
-                <TrashIcon className="size-4" />
+                <TrashIcon className="size-5" />
               </button>
             </div>
           </li>
@@ -627,9 +479,9 @@ function ListField<T>({
         <button
           type="button"
           onClick={() => onChange([...items, empty])}
-          className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+          className="mt-2 inline-flex h-11 items-center gap-1.5 font-semibold underline decoration-brand-yellow decoration-2 underline-offset-4"
         >
-          <PlusIcon className="size-4" />
+          <PlusIcon className="size-5" />
           {addLabel}
         </button>
       )}

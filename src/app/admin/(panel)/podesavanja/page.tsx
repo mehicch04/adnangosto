@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin/auth";
-import { Card, CardHeader, PageHeader, inputClass } from "@/components/admin/ui";
+import { signOut } from "@/app/admin/actions";
+import { Button, Card, CardHeader, PageHeader } from "@/components/admin/ui";
 import { PasswordForm, SessionsCard } from "@/app/admin/(panel)/podesavanja/SettingsForms";
 import { BackupsCard } from "@/app/admin/(panel)/podesavanja/BackupsCard";
 import { listBackups } from "@/lib/maintenance";
@@ -13,19 +14,21 @@ export default async function SettingsPage() {
   const backups = isSupabaseConfigured() ? await listBackups(createAdminClient()) : [];
   return (
     <>
-      <PageHeader
-        title="Podešavanja"
-        description="Tvoj nalog, sigurnost panela i kopije podataka."
-      />
-      <div className="mt-8 grid max-w-3xl gap-5">
+      <PageHeader title="Podešavanja" />
+      <div className="mt-8 grid max-w-3xl gap-4">
         <Card>
-          <CardHeader title="Nalog" description="Mail kojim se prijavljuješ u panel." />
-          <div className="px-5 py-5 sm:px-6">
-            <label htmlFor="email" className="mb-1.5 block text-[13px] font-semibold text-white/80">
-              E-mail
-            </label>
-            <input id="email" value={email} readOnly className={`${inputClass} text-white/60`} />
-          </div>
+          <CardHeader
+            title="Nalog"
+            description={email}
+            action={
+              <form action={signOut}>
+                <Button type="submit" variant="secondary" size="sm">
+                  Odjavi se
+                </Button>
+              </form>
+            }
+          />
+          <div className="pb-6" />
         </Card>
         <PasswordForm />
         <SessionsCard />

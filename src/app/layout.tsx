@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 // Nema poziva prema Googleu u pregledniku, pa ne pada PageSpeed ocjena.
 import { Bebas_Neue, Barlow, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/siteUrl";
 
 // Bebas Neue: uski masni naslovi, kao na njegovim objavama. Ima samo tezinu 400.
 const bebas = Bebas_Neue({
@@ -27,8 +28,6 @@ const signature = Mrs_Saint_Delafield({
   display: "swap",
   preload: false,
 });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   // metadataBase: iz ovoga Next pravi pune linkove za Open Graph slike

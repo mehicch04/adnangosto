@@ -108,69 +108,20 @@ export async function deleteTransformation(id: string): Promise<ActionResult> {
   return { ok: true, message: "Transformacija je obrisana." };
 }
 
-export async function setTransformationVisible(
-  id: string,
-  visible: boolean,
-): Promise<ActionResult> {
-  if (!z.uuid().safeParse(id).success) return fail("Nepoznata transformacija.");
-  const { supabase } = await requireAdmin();
-  const { error } = await supabase
-    .from("transformations")
-    .update({ is_active: visible })
-    .eq("id", id);
-  if (error) return fail("Promjena nije sačuvana.");
-  refreshContent("transformacije");
-  return { ok: true, message: visible ? "Vidljivo na sajtu." : "Sakriveno sa sajta." };
-}
-
-export async function firstTransformation(id: string): Promise<ActionResult> {
-  if (!z.uuid().safeParse(id).success) return fail("Nepoznata transformacija.");
-  const { supabase } = await requireAdmin();
-  const { data } = await supabase
-    .from("transformations")
-    .select("position")
-    .order("position")
-    .limit(1)
-    .maybeSingle();
-  const { error } = await supabase
-    .from("transformations")
-    .update({ position: (data?.position ?? 1) - 1 })
-    .eq("id", id);
-  if (error) return fail("Redoslijed nije sačuvan.");
-  refreshContent("transformacije");
-  return { ok: true, message: "Transformacija je sada prva." };
-}
-
-export async function swapTransformations(a: string, b: string): Promise<ActionResult> {
-  const parsed = z.tuple([z.uuid(), z.uuid()]).safeParse([a, b]);
+export async function saveTransformationOrder(ids: string[]): Promise<ActionResult> {
+  const parsed = z.array(z.uuid()).max(500).safeParse(ids);
   if (!parsed.success) return fail("Neispravan redoslijed.");
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from("transformations")
     .select("id, position")
     .in("id", parsed.data);
-  const [x, y] = data ?? [];
-  if (!x || !y || x.position === y.position) return fail("Redoslijed nije sačuvan.");
-  const results = await Promise.all([
-    supabase.from("transformations").update({ position: y.position }).eq("id", x.id),
-    supabase.from("transformations").update({ position: x.position }).eq("id", y.id),
-  ]);
-  if (results.some((r) => r.error)) return fail("Redoslijed nije sačuvan.");
-  refreshContent("transformacije");
-  return { ok: true, message: "Redoslijed je sačuvan." };
-}
-
-export async function saveTransformationOrder(ids: string[]): Promise<ActionResult> {
-  const parsed = z.array(z.uuid()).max(500).safeParse(ids);
-  if (!parsed.success) return fail("Neispravan redoslijed.");
-  const { supabase } = await requireAdmin();
+  const before = new Map((data ?? []).map((r) => [r.id as string, r.position as number]));
   const results = await Promise.all(
-    parsed.data.map((id, i) =>
-      supabase
-        .from("transformations")
-        .update({ position: i + 1 })
-        .eq("id", id),
-    ),
+    parsed.data
+      .map((id, i) => ({ id, position: i + 1 }))
+      .filter((r) => before.get(r.id) !== r.position)
+      .map((r) => supabase.from("transformations").update({ position: r.position }).eq("id", r.id)),
   );
   if (results.some((r) => r.error)) return fail("Redoslijed nije sačuvan.");
   refreshContent("transformacije");

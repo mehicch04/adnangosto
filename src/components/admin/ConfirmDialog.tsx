@@ -34,13 +34,19 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className="dialog-pop m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl border border-white/10 bg-[#131313] p-0 text-white shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      onClose={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === ref.current) onClose();
+      }}
+      className="dialog-pop m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 text-brand-black [color-scheme:light] backdrop:bg-black/50"
     >
-      <div className="p-6">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <div className="mt-2 text-sm text-white/60">{text}</div>
+      <div className="p-6 sm:p-7">
+        <h2 className="font-display text-4xl leading-none">{title}</h2>
+        <div className="mt-3 text-base leading-relaxed text-brand-ink-muted">{text}</div>
         <div className="mt-6 flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             Odustani

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/admin/ui";
+import { SiteLayout } from "@/components/admin/SiteLayout";
 import { requireAdmin } from "@/lib/admin/auth";
 import { SPONSOR_COLUMNS, type SponsorRow } from "@/lib/content/sponsors";
 import { imageSrc } from "@/lib/media";
@@ -20,12 +20,8 @@ export default async function SponsorsPage() {
   }));
 
   return (
-    <>
-      <PageHeader
-        title="Sponzori"
-        description="Logotipi i linkovi aktualnih sponzora i suradnji. Sekcija se na sajtu pojavi čim je bar jedan vidljiv."
-      />
+    <SiteLayout active="/admin/sponzori">
       <SponsorsManager initial={items} />
-    </>
+    </SiteLayout>
   );
 }

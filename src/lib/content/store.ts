@@ -20,7 +20,7 @@ export function cachedContent<T>(
       if (value === null || value === undefined) throw new Error("empty");
       return value;
     },
-    ["content", tag, key],
+    ["content", tag, key, process.env.VERCEL_GIT_COMMIT_SHA ?? ""],
     { tags: [tag], revalidate: 3600 },
   );
   return async () => {

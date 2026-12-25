@@ -4,6 +4,7 @@ import { PRICE_ANCHOR_DATE, PRICE_RANGE_NOTE } from "@/content/packages";
 import { business } from "@/content/site";
 import { getPriceList } from "@/lib/content/packages";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
+import { siteUrl } from "@/lib/siteUrl";
 
 export type CjenikItem = {
   code: string;
@@ -61,7 +62,6 @@ const tag = (name: string, value: string, pad: string) =>
   value ? `${pad}<${name}>${esc(value)}</${name}>\n` : `${pad}<${name}/>\n`;
 
 export function toXml(day: string, items: CjenikItem[]) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://adnangosto.com";
   const rows = items
     .map((i) => {
       const p = amounts(i.price);
@@ -89,7 +89,7 @@ export function toXml(day: string, items: CjenikItem[]) {
     "<cjenik>\n" +
     "  <pruzatelj>\n" +
     tag("naziv", "Adnan Gosto", "    ") +
-    tag("web", site, "    ") +
+    tag("web", siteUrl, "    ") +
     "  </pruzatelj>\n" +
     tag("datum", day, "  ") +
     tag("valuta", "EUR", "  ") +

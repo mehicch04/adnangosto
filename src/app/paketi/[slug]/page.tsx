@@ -18,10 +18,9 @@ import { contactLink } from "@/lib/contact";
 import { formatPrice, packages } from "@/content/packages";
 import { packagePages } from "@/content/packagePages";
 import { getPackage, getPackages } from "@/lib/content/packages";
+import { siteUrl } from "@/lib/siteUrl";
 
 type Props = { params: Promise<{ slug: string }> };
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return packages.map((p) => ({ slug: p.slug }));
@@ -35,7 +34,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pkg.name,
     description: `${pkg.tagline} ${formatPrice(pkg.price)} ${pkg.priceUnit}. ${pkg.checkIn}.`,
     alternates: { canonical: `/paketi/${pkg.slug}` },
-    openGraph: { title: `${pkg.name} | Adnan Gosto`, description: pkg.tagline },
+    openGraph: {
+      type: "website",
+      locale: "hr_HR",
+      siteName: "Adnan Gosto",
+      title: `${pkg.name} | Adnan Gosto`,
+      description: pkg.tagline,
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Adnan Gosto" }],
+    },
   };
 }
 
@@ -44,7 +50,6 @@ export default async function PackagePage({ params }: Props) {
   const pkg = await getPackage(slug);
   if (!pkg) notFound();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const apply = `/prijava/${pkg.slug}`;
   const others = (await getPackages()).filter((p) => p.slug !== pkg.slug);
   const question = `Bok Adnane, imam pitanje vezano uz paket ${pkg.name}.`;

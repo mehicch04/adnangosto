@@ -17,13 +17,7 @@ function strength(p: string) {
 }
 
 const levels = ["Preslaba", "Slaba", "Solidna", "Jaka", "Odlična"];
-const colors = [
-  "bg-[#ff6b5a]",
-  "bg-[#ff6b5a]",
-  "bg-brand-yellow",
-  "bg-emerald-400",
-  "bg-emerald-400",
-];
+const colors = ["bg-[#b3261e]", "bg-[#b3261e]", "bg-brand-yellow", "bg-[#1a5c2e]", "bg-[#1a5c2e]"];
 
 export function PasswordForm() {
   const toast = useToast();
@@ -36,10 +30,7 @@ export function PasswordForm() {
 
   return (
     <Card>
-      <CardHeader
-        title="Promjena lozinke"
-        description="Najmanje 8 znakova. Duža lozinka je sigurnija."
-      />
+      <CardHeader title="Promjena lozinke" description="Najmanje 8 znakova." />
       <form
         ref={form}
         onSubmit={(e) => {
@@ -58,7 +49,7 @@ export function PasswordForm() {
             }
           });
         }}
-        className="grid gap-5 px-5 py-5 sm:px-6"
+        className="grid gap-5 px-5 py-6 sm:px-7 sm:pb-7"
       >
         <Field label="Nova lozinka" htmlFor="password">
           <div className="relative">
@@ -77,9 +68,9 @@ export function PasswordForm() {
               type="button"
               aria-label={show ? "Sakrij lozinku" : "Prikaži lozinku"}
               onClick={() => setShow((v) => !v)}
-              className="absolute inset-y-0 right-1 my-auto grid size-9 place-items-center rounded-lg text-white/45 hover:text-white"
+              className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-full text-brand-ink-muted hover:text-brand-black"
             >
-              {show ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
+              {show ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
             </button>
           </div>
           {value && (
@@ -88,11 +79,11 @@ export function PasswordForm() {
                 {[0, 1, 2, 3].map((i) => (
                   <span
                     key={i}
-                    className={`h-1 rounded-full ${i < score ? colors[score] : "bg-white/10"}`}
+                    className={`h-1.5 rounded-full ${i < score ? colors[score] : "bg-black/10"}`}
                   />
                 ))}
               </div>
-              <span className="text-xs font-semibold text-white/55">{levels[score]}</span>
+              <span className="text-sm font-semibold text-brand-ink-muted">{levels[score]}</span>
             </div>
           )}
         </Field>
@@ -107,7 +98,7 @@ export function PasswordForm() {
             className={inputClass}
           />
         </Field>
-        <div className="flex justify-end">
+        <div>
           <Button type="submit" loading={pending}>
             Sačuvaj lozinku
           </Button>
@@ -126,11 +117,12 @@ export function SessionsCard() {
         title="Prijavljeni uređaji"
         description="Ako si se prijavio na tuđem računaru, odjavi se svuda odjednom."
         action={
-          <Button type="button" variant="danger" size="sm" onClick={() => setOpen(true)}>
-            Odjavi sve uređaje
+          <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(true)}>
+            Odjavi svuda
           </Button>
         }
       />
+      <div className="pb-6" />
       <ConfirmDialog
         open={open}
         title="Odjaviti sve uređaje?"

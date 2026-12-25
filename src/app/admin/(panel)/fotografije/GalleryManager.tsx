@@ -1,16 +1,12 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
-import {
-  ArrowDownIcon,
-  ArrowTopIcon,
-  ArrowUpIcon,
-  ExternalIcon,
-  TrashIcon,
-  UploadIcon,
-} from "@/components/admin/icons";
+import { useId, useRef, useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { EditorDialog } from "@/components/admin/EditorDialog";
+import { AddTile, PhotoTile, PlaceButtons } from "@/components/admin/PhotoTile";
 import { useToast } from "@/components/admin/Toaster";
-import { Badge, Button, Spinner, inputClass } from "@/components/admin/ui";
+import { Button, Field, inputClass } from "@/components/admin/ui";
+import { moveItem, useReorder } from "@/components/admin/useReorder";
 import { HOME_COMPETITORS, galleries, type GalleryId, type GalleryItem } from "@/content/gallery";
 import { uploadPhoto } from "@/lib/admin/upload";
 import { imageSrc, smallSrc } from "@/lib/media";
@@ -18,190 +14,193 @@ import { saveGallery } from "./actions";
 
 type Item = GalleryItem & { src: string };
 
-const iconBtn =
-  "grid size-9 shrink-0 place-items-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-25";
-
 export function GalleryManager({ id, initial }: { id: GalleryId; initial: Item[] }) {
   const { folder, max } = galleries[id];
   const stage = id === "natjecatelji";
   const toast = useToast();
   const inputId = useId();
-  const [saved, setSaved] = useState(initial);
   const [items, setItems] = useState(initial);
+  const saved = useRef(initial);
   const [uploading, setUploading] = useState(0);
   const [saving, startSaving] = useTransition();
-  const dirty = JSON.stringify(items) !== JSON.stringify(saved);
+  const [open, setOpen] = useState<string | null>(null);
+  const [alt, setAlt] = useState("");
+  const [removing, setRemoving] = useState(false);
+
+  const save = (next: Item[], message = "Sačuvano, već je na sajtu.") => {
+    setItems(next);
+    startSaving(async () => {
+      const res = await saveGallery(
+        id,
+        next.map((g) => ({ path: g.path, alt: g.alt.trim(), w: g.w, h: g.h })),
+      );
+      if (res.ok) saved.current = next;
+      else setItems(saved.current);
+      toast(res.ok ? message : res.message, res.ok ? "success" : "error");
+    });
+  };
+
+  const { dragging, bind } = useReorder(
+    items,
+    setItems,
+    (g) => g.path,
+    (next) => save(next),
+  );
 
   const add = async (files: FileList | null) => {
     if (!files?.length) return;
     const room = max - items.length;
     const list = Array.from(files).slice(0, room);
-    if (files.length > room) toast(`Galerija prima najviše ${max} fotografija.`, "error");
+    if (files.length > room) toast(`Ovdje stane najviše ${max} fotografija.`, "error");
+    const added: Item[] = [];
     setUploading(list.length);
     for (const f of list) {
       try {
         const photo = await uploadPhoto(f, folder);
-        const item = { ...photo, alt: "", src: smallSrc(imageSrc(photo.path)) };
-        setItems((all) => (stage ? [item, ...all] : [...all, item]));
+        added.push({ ...photo, alt: "", src: smallSrc(imageSrc(photo.path)) });
       } catch (e) {
         toast(e instanceof Error ? e.message : "Fotografija nije poslana.", "error");
       } finally {
         setUploading((n) => n - 1);
       }
     }
+    if (added.length)
+      save(stage ? [...added, ...items] : [...items, ...added], "Fotografije su na sajtu.");
   };
 
-  const move = (i: number, dir: -1 | 1) => {
-    const next = [...items];
-    [next[i], next[i + dir]] = [next[i + dir], next[i]];
-    setItems(next);
-  };
-
-  const first = (i: number) => setItems((all) => [all[i], ...all.filter((_, j) => j !== i)]);
-
-  const save = () =>
-    startSaving(async () => {
-      const res = await saveGallery(
-        id,
-        items.map(({ path, alt, w, h }) => ({ path, alt: alt.trim(), w, h })),
-      );
-      toast(res.message, res.ok ? "success" : "error");
-      if (res.ok) setSaved(items);
-    });
+  const index = items.findIndex((g) => g.path === open);
+  const current = index >= 0 ? items[index] : null;
+  const close = () => setOpen(null);
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-white/45">
-          {items.length} od najviše {max}.{" "}
-          {stage
-            ? "Nove fotografije idu na početak. Možeš ih odabrati više odjednom."
-            : "Opis nije obavezan, ali pomaže Googleu."}
-        </p>
-        <div className="flex items-center gap-2">
-          <a
-            href={stage ? "/natjecatelji" : "/o-meni"}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white/60 hover:text-white"
-          >
-            Pogledaj <ExternalIcon className="size-4" />
-          </a>
-          <label
-            htmlFor={inputId}
-            className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white transition-colors hover:border-white/25 hover:bg-white/[0.08] ${items.length >= max ? "pointer-events-none opacity-50" : ""}`}
-          >
-            {uploading ? <Spinner /> : <UploadIcon className="size-[18px]" />}
-            {uploading ? `Šaljem ${uploading}` : "Dodaj fotografije"}
-          </label>
-          <input
-            id={inputId}
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-            className="sr-only"
-            onChange={(e) => {
-              add(e.target.files);
-              e.target.value = "";
-            }}
-          />
-        </div>
-      </div>
+      <p className="mt-6 text-[15px] text-brand-ink-muted">
+        {items.length} od najviše {max}. {stage && `Prvih ${HOME_COMPETITORS} je i na početnoj. `}
+        Klikni fotografiju da je pomjeriš ili ukloniš.
+        <span className="hidden lg:inline"> Možeš je i prevući.</span>
+      </p>
 
-      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+      <input
+        id={inputId}
+        type="file"
+        multiple
+        disabled={uploading > 0 || saving}
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+        className="sr-only"
+        onChange={(e) => {
+          void add(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        {items.length < max && (
+          <li>
+            <AddTile
+              label="Dodaj fotografije"
+              htmlFor={inputId}
+              busy={uploading ? `Šaljem, još ${uploading}` : null}
+            />
+          </li>
+        )}
         {items.map((g, i) => (
           <li
             key={g.path}
-            className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025]"
+            {...bind(g)}
+            className={`lg:cursor-grab ${dragging === g.path ? "opacity-40" : ""}`}
           >
-            <div className="relative aspect-[4/5] bg-black/40">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={g.src}
-                alt=""
-                loading="lazy"
-                className="absolute inset-0 size-full object-cover object-top"
-              />
-              {stage && i < HOME_COMPETITORS && (
-                <Badge className="absolute top-2 left-2 bg-brand-yellow text-brand-black">
-                  Početna
-                </Badge>
-              )}
-            </div>
-            {!stage && (
-              <div className="p-2.5">
-                <input
-                  aria-label={`Opis fotografije ${i + 1}`}
-                  className={`${inputClass} h-10 text-sm`}
-                  value={g.alt}
-                  maxLength={160}
-                  placeholder="Opis, npr. Trening u teretani"
-                  onChange={(e) =>
-                    setItems((all) =>
-                      all.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)),
-                    )
-                  }
-                />
-              </div>
-            )}
-            <div className="flex items-center gap-0.5 border-t border-white/[0.06] px-1.5 py-1.5">
-              <button
-                type="button"
-                className={iconBtn}
-                aria-label="Stavi na prvo mjesto"
-                title="Stavi na prvo mjesto"
-                disabled={i === 0}
-                onClick={() => first(i)}
-              >
-                <ArrowTopIcon className="size-4" />
-              </button>
-              <button
-                type="button"
-                className={iconBtn}
-                aria-label="Pomjeri naprijed"
-                disabled={i === 0}
-                onClick={() => move(i, -1)}
-              >
-                <ArrowUpIcon className="size-4" />
-              </button>
-              <button
-                type="button"
-                className={iconBtn}
-                aria-label="Pomjeri nazad"
-                disabled={i === items.length - 1}
-                onClick={() => move(i, 1)}
-              >
-                <ArrowDownIcon className="size-4" />
-              </button>
-              <span className="flex-1" />
-              <button
-                type="button"
-                className={`${iconBtn} hover:bg-[#ff6b5a]/15 hover:text-[#ff9b8f]`}
-                aria-label="Ukloni iz galerije"
-                onClick={() => setItems((all) => all.filter((_, j) => j !== i))}
-              >
-                <TrashIcon className="size-4" />
-              </button>
-            </div>
+            <PhotoTile
+              src={g.src}
+              label={`Fotografija ${i + 1}${g.alt ? `, ${g.alt}` : ""}`}
+              tag={stage && i < HOME_COMPETITORS ? "Na početnoj" : null}
+              onClick={() => {
+                setOpen(g.path);
+                setAlt(g.alt);
+              }}
+            />
           </li>
         ))}
       </ul>
 
-      <div
-        className={`sticky bottom-24 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#161616]/95 px-4 py-3 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur transition-[opacity,transform] duration-300 lg:bottom-6 ${
-          dirty ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
-        }`}
+      <EditorDialog
+        open={current !== null}
+        title="Fotografija"
+        dirty={current !== null && alt.trim() !== current.alt.trim()}
+        onClose={close}
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="remove"
+              className="-ml-3"
+              disabled={saving}
+              onClick={() => setRemoving(true)}
+            >
+              Ukloni
+            </Button>
+            <span className="flex-1" />
+            <Button
+              type="button"
+              loading={saving}
+              onClick={() => {
+                if (current && alt.trim() !== current.alt.trim())
+                  save(items.map((g) => (g.path === current.path ? { ...g, alt } : g)));
+                close();
+              }}
+            >
+              Gotovo
+            </Button>
+          </>
+        }
       >
-        <span className="text-[13px] text-white/70">Imaš nesačuvane izmjene.</span>
-        <div className="flex gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={() => setItems(saved)}>
-            Poništi
-          </Button>
-          <Button type="button" size="sm" loading={saving} disabled={uploading > 0} onClick={save}>
-            Sačuvaj galeriju
-          </Button>
-        </div>
-      </div>
+        {current && (
+          <div className="grid gap-7">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={current.src}
+              alt=""
+              className="max-h-[52vh] w-full rounded-xl bg-brand-paper object-contain"
+            />
+            <PlaceButtons
+              index={index}
+              count={items.length}
+              disabled={saving}
+              onMove={(to) => save(moveItem(items, index, to))}
+            />
+            <Field
+              label="Opis"
+              htmlFor="g-alt"
+              hint="Nije obavezno. Pomaže Googleu da razumije šta je na slici."
+            >
+              <input
+                id="g-alt"
+                className={inputClass}
+                value={alt}
+                maxLength={160}
+                placeholder="npr. Trening u teretani"
+                onChange={(e) => setAlt(e.target.value)}
+              />
+            </Field>
+          </div>
+        )}
+      </EditorDialog>
+
+      <ConfirmDialog
+        open={removing}
+        title="Ukloniti fotografiju?"
+        text="Fotografija se više neće prikazivati na sajtu."
+        confirmLabel="Ukloni"
+        loading={saving}
+        onClose={() => setRemoving(false)}
+        onConfirm={() => {
+          if (current)
+            save(
+              items.filter((g) => g.path !== current.path),
+              "Fotografija je uklonjena.",
+            );
+          setRemoving(false);
+          close();
+        }}
+      />
     </>
   );
 }

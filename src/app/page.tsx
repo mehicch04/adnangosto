@@ -20,6 +20,7 @@ import { contactLink } from "@/lib/contact";
 import { getPackages } from "@/lib/content/packages";
 import { getTestimonials } from "@/lib/content/transformations";
 import { site } from "@/content/site";
+import { siteUrl } from "@/lib/siteUrl";
 
 export const revalidate = 60;
 
@@ -30,7 +31,6 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const [packages, testimonials] = await Promise.all([getPackages(), getTestimonials()]);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",

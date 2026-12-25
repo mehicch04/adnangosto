@@ -75,15 +75,6 @@ export async function deleteSponsor(id: string): Promise<ActionResult> {
   return { ok: true, message: "Sponzor je obrisan." };
 }
 
-export async function setSponsorVisible(id: string, visible: boolean): Promise<ActionResult> {
-  if (!z.uuid().safeParse(id).success) return fail("Nepoznat sponzor.");
-  const { supabase } = await requireAdmin();
-  const { error } = await supabase.from("sponsors").update({ is_active: visible }).eq("id", id);
-  if (error) return fail("Promjena nije sačuvana.");
-  refreshContent("sponzori");
-  return { ok: true, message: visible ? "Sponzor je na sajtu." : "Sponzor je sakriven." };
-}
-
 export async function saveSponsorOrder(ids: string[]): Promise<ActionResult> {
   const parsed = z.array(z.uuid()).max(100).safeParse(ids);
   if (!parsed.success) return fail("Neispravan redoslijed.");

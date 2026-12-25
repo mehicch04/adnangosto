@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { DownloadIcon } from "@/components/admin/icons";
 import { useToast } from "@/components/admin/Toaster";
 import { Button, Card, CardHeader } from "@/components/admin/ui";
 import type { BackupFile } from "@/lib/maintenance";
@@ -30,7 +29,7 @@ export function BackupsCard({ initial }: { initial: BackupFile[] }) {
     <Card>
       <CardHeader
         title="Sigurnosne kopije"
-        description="Sistem svaku noć sam napravi kopiju prijava i sadržaja i čuva zadnjih 7 dana."
+        description="Prave se same svaku noć i čuvaju 7 dana."
         action={
           <Button
             type="button"
@@ -50,16 +49,18 @@ export function BackupsCard({ initial }: { initial: BackupFile[] }) {
         }
       />
       {files.length === 0 ? (
-        <p className="px-5 py-5 text-sm text-white/50 sm:px-6">Prva kopija nastaje noćas.</p>
+        <p className="px-5 pt-3 pb-6 text-[15px] text-brand-ink-muted sm:px-7">
+          Prva kopija nastaje noćas.
+        </p>
       ) : (
-        <ul className="divide-y divide-white/[0.06]">
+        <ul className="mt-4 divide-y divide-brand-paper-line border-t border-brand-paper-line">
           {files.map((f) => (
-            <li key={f.name} className="flex items-center gap-4 px-5 py-3 sm:px-6">
+            <li key={f.name} className="flex items-center gap-4 px-5 py-3 sm:px-7">
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold first-letter:uppercase">
+                <span className="block font-semibold first-letter:uppercase">
                   {dayFormat.format(new Date(`${f.day}T00:00:00Z`))}
                 </span>
-                <span className="block text-xs text-white/45">{size(f.size)}</span>
+                <span className="block text-sm text-brand-ink-muted">{size(f.size)}</span>
               </span>
               <Button
                 type="button"
@@ -74,7 +75,6 @@ export function BackupsCard({ initial }: { initial: BackupFile[] }) {
                   else toast(res.message, "error");
                 }}
               >
-                <DownloadIcon className="size-4" />
                 Preuzmi
               </Button>
             </li>

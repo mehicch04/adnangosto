@@ -1,18 +1,18 @@
 export const statuses = [
+  { id: "nova", label: "Nova", many: "Nove", tone: "bg-brand-yellow text-brand-black" },
   {
-    id: "nova",
-    label: "Nova",
-    tone: "bg-brand-yellow text-brand-black",
-    dot: "bg-brand-yellow",
+    id: "u_obradi",
+    label: "U razgovoru",
+    many: "U razgovoru",
+    tone: "bg-[#dce7f3] text-[#174a7c]",
   },
-  { id: "u_obradi", label: "U obradi", tone: "bg-sky-400/15 text-sky-300", dot: "bg-sky-300" },
   {
     id: "prihvacena",
     label: "Prihvaćena",
-    tone: "bg-emerald-400/15 text-emerald-300",
-    dot: "bg-emerald-300",
+    many: "Prihvaćene",
+    tone: "bg-[#d9ecdc] text-[#1a5c2e]",
   },
-  { id: "odbijena", label: "Odbijena", tone: "bg-white/10 text-white/60", dot: "bg-white/40" },
+  { id: "odbijena", label: "Odbijena", many: "Odbijene", tone: "bg-[#e6e6e2] text-[#4b4b4b]" },
 ] as const;
 
 export type StatusId = (typeof statuses)[number]["id"];
@@ -56,20 +56,6 @@ export const dayMonth = new Intl.DateTimeFormat("bs-BA", {
   timeZone: zone,
 });
 
-export const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
-
-export function initials(name: string) {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((p) => p[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "?"
-  );
-}
-
 export function timeAgo(iso: string, now = Date.now()) {
   const min = Math.round((now - new Date(iso).getTime()) / 60000);
   if (min < 1) return "upravo";
@@ -96,3 +82,11 @@ export function plural(n: number, forms: [string, string, string]) {
 }
 
 export const prijavaForms: [string, string, string] = ["prijava", "prijave", "prijava"];
+
+export function whatsappLink(phone: string | null, name: string, packageName: string) {
+  const digits = phoneDigits(phone);
+  if (!digits) return null;
+  const first = name.split(/\s+/)[0] ?? name;
+  const text = `Zdravo ${first}, Adnan ovdje. Javljam se u vezi tvoje prijave za ${packageName}.`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { SubNav } from "@/components/admin/SubNav";
 import { PageHeader } from "@/components/admin/ui";
+import { photoTabs } from "@/lib/admin/nav";
 import { requireAdmin } from "@/lib/admin/auth";
 import { TRANSFORMATION_COLUMNS, type TransformationRow } from "@/lib/content/transformations";
 import { imageSrc } from "@/lib/media";
@@ -7,7 +9,12 @@ import { TransformationsManager, type AdminTransformation } from "./Transformati
 
 export const metadata: Metadata = { title: "Transformacije" };
 
-export default async function TransformationsPage() {
+export default async function TransformationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ nova?: string }>;
+}) {
+  const { nova } = await searchParams;
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from("transformations")
@@ -31,11 +38,9 @@ export default async function TransformationsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Transformacije"
-        description="Galerija klijenata. Do 12 fotografija po osobi, prva neka bude od naprijed. Istaknuti se prikazuju na početnoj."
-      />
-      <TransformationsManager initial={items} />
+      <PageHeader title="Fotografije" />
+      <SubNav label="Galerije" tabs={photoTabs} active={photoTabs[0].href} />
+      <TransformationsManager initial={items} startNew={nova === "1"} />
     </>
   );
 }

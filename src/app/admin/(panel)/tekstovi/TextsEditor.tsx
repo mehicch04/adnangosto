@@ -8,28 +8,26 @@ import {
   PlusIcon,
   TrashIcon,
 } from "@/components/admin/icons";
+import { SaveBar } from "@/components/admin/SaveBar";
 import { useToast } from "@/components/admin/Toaster";
-import { Button, Card, CardHeader, Field, inputClass } from "@/components/admin/ui";
+import {
+  Button,
+  Card,
+  CardHeader,
+  Counter,
+  Field,
+  Hint,
+  Label,
+  areaClass,
+  iconButton,
+  inputClass,
+} from "@/components/admin/ui";
 import type { SiteTexts, TextsSection } from "@/content/texts";
 import { saveTexts } from "./actions";
 
 type Tab = TextsSection | "kontakt";
 
-const areaClass = `${inputClass} h-auto min-h-28 resize-y py-2.5 leading-relaxed`;
-const iconBtn =
-  "grid size-9 shrink-0 place-items-center rounded-lg text-white/50 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-25";
-
 const clean = (lines: string[]) => lines.map((l) => l.trim()).filter(Boolean);
-
-function Counter({ value, max }: { value: string; max: number }) {
-  return (
-    <span
-      className={`text-xs tabular-nums ${value.length > max ? "text-[#ff9b8f]" : "text-white/35"}`}
-    >
-      {value.length}/{max}
-    </span>
-  );
-}
 
 function Area({
   id,
@@ -50,12 +48,9 @@ function Area({
 }) {
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <label htmlFor={id} className="text-[13px] font-semibold text-white/80">
-          {label}
-        </label>
-        <Counter value={value} max={max} />
-      </div>
+      <Label htmlFor={id} aside={<Counter value={value} max={max} />}>
+        {label}
+      </Label>
       <textarea
         id={id}
         rows={rows}
@@ -64,7 +59,7 @@ function Area({
         maxLength={max}
         onChange={(e) => onChange(e.target.value)}
       />
-      {hint && <p className="mt-1.5 text-[13px] text-white/45">{hint}</p>}
+      {hint && <Hint>{hint}</Hint>}
     </div>
   );
 }
@@ -75,6 +70,7 @@ function Panel({
   dirty,
   saving,
   onSave,
+  onUndo,
   onReset,
   children,
 }: {
@@ -83,33 +79,27 @@ function Panel({
   dirty: boolean;
   saving: boolean;
   onSave: () => void;
+  onUndo: () => void;
   onReset?: () => void;
   children: ReactNode;
 }) {
   return (
-    <Card className="mt-6 max-w-3xl">
-      <CardHeader title={title} description={description} />
-      <div className="grid gap-5 px-5 py-5 sm:px-6">{children}</div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] px-5 py-4 sm:px-6">
-        {onReset ? (
-          <button
-            type="button"
-            onClick={onReset}
-            className="text-[13px] font-semibold text-white/45 underline-offset-4 hover:text-white hover:underline"
-          >
-            Vrati početni tekst
-          </button>
-        ) : (
-          <span />
-        )}
-        <div className="flex items-center gap-3">
-          {dirty && <span className="text-[13px] text-brand-yellow">Nesačuvane izmjene</span>}
-          <Button type="button" onClick={onSave} loading={saving} disabled={!dirty}>
-            Sačuvaj
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <>
+      <Card>
+        <CardHeader title={title} description={description} />
+        <div className="grid gap-6 px-5 py-6 sm:px-7 sm:pb-8">{children}</div>
+      </Card>
+      {onReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-4 h-11 text-[15px] font-semibold text-brand-ink-muted underline underline-offset-4 hover:text-brand-black"
+        >
+          Vrati prvobitni tekst
+        </button>
+      )}
+      <SaveBar open={dirty || saving} saving={saving} onSave={onSave} onReset={onUndo} />
+    </>
   );
 }
 
@@ -165,6 +155,7 @@ export function TextsEditor({
         dirty={dirty("hero")}
         saving={saving}
         onSave={() => save("hero")}
+        onUndo={() => setTexts(saved)}
         onReset={() => setTexts((t) => ({ ...t, hero: defaults.hero }))}
       >
         <div className="grid gap-4 sm:grid-cols-2">
@@ -205,7 +196,7 @@ export function TextsEditor({
           onChange={(v) => patch("hero", { subtitle: v })}
         />
         <div>
-          <p className="mb-1.5 text-[13px] font-semibold text-white/80">Tri kratke činjenice</p>
+          <Label>Tri kratke činjenice</Label>
           <div className="grid gap-2">
             {proof.map((p, i) => (
               <input
@@ -223,9 +214,7 @@ export function TextsEditor({
               />
             ))}
           </div>
-          <p className="mt-1.5 text-[13px] text-white/45">
-            Kartica desno od naslova na računaru. Prazna polja se ne prikazuju.
-          </p>
+          <Hint>Kartica desno od naslova na računaru. Prazna polja se ne prikazuju.</Hint>
         </div>
       </Panel>
     );
@@ -239,6 +228,7 @@ export function TextsEditor({
         dirty={dirty("about")}
         saving={saving}
         onSave={() => save("about")}
+        onUndo={() => setTexts(saved)}
         onReset={() => setTexts((t) => ({ ...t, about: defaults.about }))}
       >
         <Area
@@ -263,6 +253,7 @@ export function TextsEditor({
         dirty={dirty("athletes")}
         saving={saving}
         onSave={() => save("athletes")}
+        onUndo={() => setTexts(saved)}
         onReset={() => setTexts((t) => ({ ...t, athletes: defaults.athletes }))}
       >
         <Field
@@ -280,12 +271,7 @@ export function TextsEditor({
           />
         </Field>
         <div>
-          <label
-            htmlFor="n-results"
-            className="mb-1.5 block text-[13px] font-semibold text-white/80"
-          >
-            Najznačajniji rezultati
-          </label>
+          <Label htmlFor="n-results">Najznačajniji rezultati</Label>
           <textarea
             id="n-results"
             rows={5}
@@ -293,15 +279,15 @@ export function TextsEditor({
             value={a.results.join("\n")}
             onChange={(e) => patch("athletes", { results: e.target.value.split("\n") })}
           />
-          <p className="mt-1.5 text-[13px] text-white/45">Jedan rezultat u svakom redu, do 6.</p>
+          <Hint>Jedan rezultat u svakom redu, do 6.</Hint>
         </div>
         <div>
-          <div className="mb-1.5 flex items-center justify-between gap-3">
-            <label htmlFor="n-names" className="text-[13px] font-semibold text-white/80">
-              Popis imena
-            </label>
-            <span className="text-xs text-white/35 tabular-nums">{count}</span>
-          </div>
+          <Label
+            htmlFor="n-names"
+            aside={<span className="text-sm text-brand-ink-muted tabular-nums">{count}</span>}
+          >
+            Popis imena
+          </Label>
           <textarea
             id="n-names"
             rows={14}
@@ -310,9 +296,7 @@ export function TextsEditor({
             placeholder={"Ime i prezime\nIme i prezime"}
             onChange={(e) => patch("athletes", { names: e.target.value.split("\n") })}
           />
-          <p className="mt-1.5 text-[13px] text-white/45">
-            Jedno ime u svakom redu. Možeš zalijepiti cijeli popis odjednom.
-          </p>
+          <Hint>Jedno ime u svakom redu. Možeš zalijepiti cijeli popis odjednom.</Hint>
         </div>
       </Panel>
     );
@@ -328,18 +312,17 @@ export function TextsEditor({
         dirty={dirty("faq")}
         saving={saving}
         onSave={() => save("faq")}
+        onUndo={() => setTexts(saved)}
         onReset={() => setTexts((t) => ({ ...t, faq: defaults.faq }))}
       >
         <ol className="grid gap-3">
           {list.map((f, i) => (
-            <li key={i} className="rounded-xl border border-white/[0.08] bg-black/20 p-3 sm:p-4">
+            <li key={i} className="rounded-xl bg-brand-paper p-4 sm:p-5">
               <div className="flex items-center gap-1">
-                <span className="mr-auto text-xs font-bold tracking-[0.14em] text-brand-yellow uppercase">
-                  Pitanje {i + 1}
-                </span>
+                <span className="mr-auto font-semibold">Pitanje {i + 1}</span>
                 <button
                   type="button"
-                  className={iconBtn}
+                  className={iconButton}
                   aria-label="Pomjeri gore"
                   disabled={i === 0}
                   onClick={() => {
@@ -348,11 +331,11 @@ export function TextsEditor({
                     setList(next);
                   }}
                 >
-                  <ArrowUpIcon className="size-4" />
+                  <ArrowUpIcon className="size-5" />
                 </button>
                 <button
                   type="button"
-                  className={iconBtn}
+                  className={iconButton}
                   aria-label="Pomjeri dolje"
                   disabled={i === list.length - 1}
                   onClick={() => {
@@ -361,15 +344,15 @@ export function TextsEditor({
                     setList(next);
                   }}
                 >
-                  <ArrowDownIcon className="size-4" />
+                  <ArrowDownIcon className="size-5" />
                 </button>
                 <button
                   type="button"
-                  className={`${iconBtn} hover:bg-[#ff6b5a]/15 hover:text-[#ff9b8f]`}
+                  className={`${iconButton} hover:text-[#b3261e]`}
                   aria-label="Obriši pitanje"
                   onClick={() => setList(list.filter((_, j) => j !== i))}
                 >
-                  <TrashIcon className="size-4" />
+                  <TrashIcon className="size-5" />
                 </button>
               </div>
               <input
@@ -402,7 +385,7 @@ export function TextsEditor({
           disabled={list.length >= 16}
           onClick={() => setList([...list, { q: "", a: "" }])}
         >
-          <PlusIcon className="size-[18px]" />
+          <PlusIcon className="size-5" />
           Dodaj pitanje
         </Button>
       </Panel>
@@ -417,6 +400,7 @@ export function TextsEditor({
         dirty={dirty("contact", "shop")}
         saving={saving}
         onSave={() => save("contact", "shop")}
+        onUndo={() => setTexts(saved)}
       >
         <Field
           label="WhatsApp broj"
@@ -434,13 +418,9 @@ export function TextsEditor({
             onChange={(e) => patch("contact", { whatsapp: e.target.value })}
           />
         </Field>
-        <div className="border-t border-white/[0.06] pt-5">
-          <p className="text-[13px] font-bold tracking-[0.14em] text-brand-yellow uppercase">
-            Web shop
-          </p>
-          <p className="mt-1 text-[13px] text-white/45">
-            Dok link nije upisan, blok web shopa se ne prikazuje.
-          </p>
+        <div className="border-t border-brand-paper-line pt-6">
+          <h3 className="text-xl font-semibold">Web shop</h3>
+          <Hint>Dok link nije upisan, dio o web shopu se ne prikazuje.</Hint>
         </div>
         <Field label="Link web shopa" htmlFor="c-shop">
           <input
@@ -487,10 +467,9 @@ export function TextsEditor({
       dirty={dirty("terms")}
       saving={saving}
       onSave={() => save("terms")}
+      onUndo={() => setTexts(saved)}
     >
-      <div
-        className={`rounded-xl border px-4 py-3 text-sm ${hasTerms ? "border-[#4ade80]/25 bg-[#4ade80]/[0.06] text-white/80" : "border-white/10 bg-white/[0.03] text-white/65"}`}
-      >
+      <div className="rounded-xl bg-brand-paper px-5 py-4 text-[15px] leading-relaxed">
         {hasTerms ? (
           <span className="flex flex-wrap items-center justify-between gap-2">
             Stranica je na sajtu, link je u podnožju, a u prijavi je kvačica za prihvaćanje.
@@ -498,7 +477,7 @@ export function TextsEditor({
               href="/opci-uvjeti"
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-1 font-semibold text-brand-yellow"
+              className="inline-flex items-center gap-1 font-semibold underline decoration-brand-yellow decoration-2 underline-offset-4"
             >
               Otvori <ExternalIcon className="size-3.5" />
             </a>
