@@ -4,8 +4,18 @@ import { site } from "@/content/site";
 import { contactLink } from "@/lib/contact";
 import { ArrowRightIcon, InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
 
-export async function FinalCta() {
-  const chat = await contactLink("Bok Adnane, zanima me suradnja.");
+export async function FinalCta({
+  text = "Odaberi paket, ispuni upitnik i javljam ti se na mail s dogovorom oko početka.",
+  href = "/#suradnja",
+  label = "Pogledaj pakete",
+  message = "Bok Adnane, zanima me suradnja.",
+}: {
+  text?: string;
+  href?: string;
+  label?: string;
+  message?: string;
+} = {}) {
+  const chat = await contactLink(message);
   const wa = chat.kind === "whatsapp";
 
   return (
@@ -21,11 +31,11 @@ export async function FinalCta() {
             prvi korak?
           </h2>
           <p className="mt-6 max-w-md text-lg font-medium text-brand-black/75 lg:max-w-sm xl:max-w-md">
-            Odaberi paket, ispuni upitnik i javljam ti se na mail s dogovorom oko početka.
+            {text}
           </p>
           <div className="mt-8 flex flex-wrap gap-2.5">
-            <Link href="/#suradnja" className="btn btn-dark">
-              Pogledaj pakete
+            <Link href={href} className="btn btn-dark">
+              {label}
               <ArrowRightIcon className="btn-arrow" />
             </Link>
             <a href={chat.href} target="_blank" rel="noopener noreferrer" className="btn btn-ink">

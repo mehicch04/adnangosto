@@ -17,7 +17,7 @@ export function useOverPackages() {
       { rootMargin: "-74% 0px 0px 0px" },
     );
     document
-      .querySelectorAll("#suradnja, #liftlab, #kontakt, #titule, body > footer")
+      .querySelectorAll("#suradnja, #liftlab, #kontakt, #titule, .pack-hero, body > footer")
       .forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);

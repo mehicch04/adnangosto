@@ -65,11 +65,11 @@ export default async function HomePage() {
         <Hero />
         <Transformations />
         <Packages />
+        <ShopPromo />
         <Testimonials items={testimonials} />
         <Process />
         <Faq />
         <About />
-        <ShopPromo />
         <Competitors />
         <Sponsors />
         <FinalCta />
