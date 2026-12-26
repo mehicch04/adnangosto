@@ -205,7 +205,7 @@ export function HeaderNav({
 
   const packagesActive = pathname.startsWith("/paketi") || pathname === "/cjenik";
   const linkClass = (on: boolean) =>
-    `relative inline-flex items-center font-menu text-[17px] font-semibold tracking-[0.05em] whitespace-nowrap uppercase transition-colors duration-300 xl:text-[18px] ${
+    `relative inline-flex items-center font-menu text-base font-semibold tracking-[0.05em] whitespace-nowrap uppercase transition-colors duration-300 ${
       on ? "text-brand-yellow" : "text-white hover:text-brand-yellow"
     }`;
 
