@@ -15,6 +15,7 @@ import { APPLICATIONS_BUCKET, createAdminClient, isSupabaseConfigured } from "@/
 import { APPLICATIONS_TO, EMAIL_FROM, SITE_URL, resend } from "@/lib/email/resend";
 import { adminEmail, confirmationEmail, type AnswerRow } from "@/lib/email/templates";
 import { submissionSchema } from "@/lib/validation/application";
+import { BOT_MESSAGE, LIMIT_MESSAGE, allow, fingerprint, isBot, visitor } from "@/lib/spam";
 
 export type UploadTicket = { path: string; url: string };
 
@@ -37,6 +38,9 @@ export async function requestPhotoUploads(slug: string, count: number): Promise<
       return { mode: "error", message: "Prijave trenutno nisu dostupne. Pokušaj ponovno kasnije." };
     return { mode: "mock" };
   }
+  if (await isBot()) return { mode: "error", message: BOT_MESSAGE };
+  if (!(await allow("slike", await visitor(), 10)))
+    return { mode: "error", message: LIMIT_MESSAGE };
   const supabase = createAdminClient();
   const folder = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}`;
   const uploads: UploadTicket[] = [];
@@ -87,6 +91,7 @@ export async function submitApplication(raw: SubmitInput): Promise<SubmitResult>
   if (!pkg) return { ok: false, message: "Nepoznat paket." };
 
   if (input.website || Date.now() - input.startedAt < 4000) return { ok: true };
+  if (await isBot()) return { ok: false, message: BOT_MESSAGE };
 
   const steps = questionnaires[pkg.slug];
   for (const step of steps) {
@@ -162,6 +167,12 @@ export async function submitApplication(raw: SubmitInput): Promise<SubmitResult>
     );
     return { ok: true };
   }
+
+  if (
+    !(await allow("prijava", await visitor(), 5)) ||
+    !(await allow("prijava-mail", fingerprint(email), 3))
+  )
+    return { ok: false, message: LIMIT_MESSAGE };
 
   const supabase = createAdminClient();
   let applicationId: string | null = null;

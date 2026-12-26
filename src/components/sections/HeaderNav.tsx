@@ -38,7 +38,7 @@ const mobileLinks = [
 
 const photos: Record<string, { src: string; pos: string }> = {
   "online-coaching": { src: "/images/om-ledja.jpg", pos: "object-[50%_20%]" },
-  "paket-12-tjedana": { src: "/images/klijenti/n192-sm.webp", pos: "object-[50%_30%]" },
+  "paket-12-tjedana": { src: "/images/om-klupa.webp", pos: "object-[50%_30%]" },
   "coaching-i-edukacija": { src: "/images/om-konstrukcija.jpg", pos: "object-[50%_40%]" },
   "natjecateljske-pripreme": { src: "/images/natjecatelji/n01.webp", pos: "object-[50%_25%]" },
 };

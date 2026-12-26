@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/politika-privatnosti" },
 };
 
-const updated = "16. studenoga 2026.";
+const updated = "26. prosinca 2026.";
 
 const sections: { id: string; title: string; body: React.ReactNode }[] = [
   {
@@ -42,6 +42,11 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
           Podaci o zdravlju i fotografije tijela spadaju u posebno osjetljive podatke. Zato ih
           obrađujem samo uz tvoju izričitu privolu, koju daješ označavanjem kvačice prije slanja
           prijave.
+        </p>
+        <p>
+          Da forma ne bi primala lažne prijave od automatiziranih programa, pri slanju se u pozadini
+          provjerava preglednik. Uz to se bilježi nečitljiv sažetak IP adrese i e-maila, samo kako
+          bi se ograničio broj prijava u jednom danu. Taj zapis se briše nakon dva dana.
         </p>
       </>
     ),
@@ -79,7 +84,7 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
           <li>
             Supabase, za bazu podataka i čuvanje fotografija, na poslužiteljima u Europskoj uniji
           </li>
-          <li>Vercel, za hosting stranice</li>
+          <li>Vercel, za hosting stranice i zaštitu forme od automatiziranih programa</li>
           <li>Resend, za slanje e-mailova o prijavi</li>
         </ul>
         <p>
