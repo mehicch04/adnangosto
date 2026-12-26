@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
 // next/font skida fontove pri buildu i servira ih s tvog domena.
 // Nema poziva prema Googleu u pregledniku, pa ne pada PageSpeed ocjena.
-import { Bebas_Neue, Barlow, Mrs_Saint_Delafield } from "next/font/google";
+import { Bebas_Neue, Barlow, Barlow_Condensed, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/siteUrl";
 
 // Bebas Neue: uski masni naslovi, kao na njegovim objavama. Ima samo tezinu 400.
+const barlowCondensed = Barlow_Condensed({
+  weight: "600",
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-barlow-condensed",
+  display: "swap",
+  preload: false,
+});
+
 const bebas = Bebas_Neue({
   weight: "400",
   subsets: ["latin", "latin-ext"], // latin-ext je OBAVEZAN zbog č, ć, š, ž, đ
@@ -57,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="hr"
       data-scroll-behavior="smooth"
-      className={`${bebas.variable} ${barlow.variable} ${signature.variable}`}
+      className={`${bebas.variable} ${barlow.variable} ${barlowCondensed.variable} ${signature.variable}`}
     >
       <body className="bg-brand-black text-brand-white antialiased">{children}</body>
     </html>

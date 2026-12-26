@@ -205,8 +205,8 @@ export function HeaderNav({
 
   const packagesActive = pathname.startsWith("/paketi") || pathname === "/cjenik";
   const linkClass = (on: boolean) =>
-    `relative inline-flex items-center text-[15px] font-semibold whitespace-nowrap transition-colors duration-300 ${
-      on ? "text-white" : "text-white/70 hover:text-white"
+    `relative inline-flex items-center font-menu text-[17px] font-semibold tracking-[0.05em] whitespace-nowrap uppercase transition-colors duration-300 xl:text-[18px] ${
+      on ? "text-brand-yellow" : "text-white hover:text-brand-yellow"
     }`;
 
   return (
@@ -219,7 +219,7 @@ export function HeaderNav({
         }`}
       >
         <div
-          className={`flex items-stretch transition-[height] duration-500 ${ease} ${
+          className={`relative flex items-stretch transition-[height] duration-500 ${ease} ${
             scrolled ? "h-[64px] lg:h-[68px]" : "h-[68px] lg:h-[80px]"
           }`}
         >
@@ -227,7 +227,7 @@ export function HeaderNav({
             href="/"
             aria-label="Adnan Gosto, početna"
             onClick={goHome}
-            className="group flex shrink-0 items-center bg-brand-yellow pr-12 pl-5 [clip-path:polygon(0_0,100%_0,calc(100%-28px)_100%,0_100%)] lg:pr-20 lg:pl-[max(1.25rem,calc((100vw-82.5rem)/2+1.25rem))] lg:[clip-path:polygon(0_0,100%_0,calc(100%-40px)_100%,0_100%)]"
+            className="group flex shrink-0 items-center bg-brand-yellow pr-12 pl-5 [clip-path:polygon(0_0,100%_0,calc(100%-28px)_100%,0_100%)] lg:pr-20 lg:pl-[max(1.25rem,calc((100%-82.5rem)/2+1.25rem))] lg:[clip-path:polygon(0_0,100%_0,calc(100%-40px)_100%,0_100%)]"
           >
             <Image
               src="/images/logo-ga.png"
@@ -242,12 +242,15 @@ export function HeaderNav({
             />
           </Link>
 
-          <div className="flex min-w-0 flex-1 items-center pr-5 lg:mx-auto lg:max-w-[68rem] lg:pl-8">
-            <nav aria-label="Glavni meni" className="hidden h-full lg:block">
+          <div className="flex min-w-0 flex-1 items-center pr-5 lg:pr-[max(1.25rem,calc((100%-82.5rem)/2+1.25rem))]">
+            <nav
+              aria-label="Glavni meni"
+              className="absolute inset-y-0 left-1/2 hidden -translate-x-1/2 lg:block"
+            >
               <div
                 ref={pill}
                 onMouseLeave={() => !panel && place(activeItem())}
-                className="relative flex h-full items-stretch gap-6 xl:gap-8"
+                className="relative flex h-full items-stretch gap-5 xl:gap-8"
               >
                 <div ref={item} onMouseEnter={enter} onMouseLeave={leave} className="flex">
                   <button
@@ -304,26 +307,19 @@ export function HeaderNav({
             </nav>
 
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-              <Link
-                href="/cjenik"
-                onClick={close}
-                className={`hidden px-3 text-[15px] font-semibold transition-colors duration-300 xl:inline-flex ${pathname === "/cjenik" ? "text-white" : "text-white/70 hover:text-white"}`}
-              >
-                Cjenik
-              </Link>
               <a
                 href={chat.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={chat.label}
-                className="hidden size-11 place-items-center text-white/70 transition-[color,transform] duration-300 hover:-translate-y-0.5 hover:text-brand-yellow sm:grid"
+                className="hidden size-11 place-items-center text-white/70 transition-colors duration-300 hover:text-white sm:grid lg:mr-1"
               >
                 <ChatIcon chat={chat} className="size-5" />
               </a>
               <Link
                 href="/#suradnja"
                 onClick={close}
-                className="btn btn-sm btn-white mr-0.5 max-sm:px-4"
+                className="btn btn-sm btn-white mr-0.5 max-sm:px-4 lg:mr-0 lg:bg-brand-yellow"
               >
                 Pokreni se
                 <ArrowRightIcon className="btn-arrow" />
