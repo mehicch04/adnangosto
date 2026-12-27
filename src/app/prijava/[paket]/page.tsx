@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pkg ? `Prijava, ${pkg.name}` : "Prijava",
     description: pkg ? `Upitnik za prijavu: ${pkg.name}. ${pkg.checkIn}.` : undefined,
     alternates: { canonical: `/prijava/${paket}` },
+    robots: { index: false, follow: true },
   };
 }
 

@@ -25,7 +25,7 @@ import { siteUrl } from "@/lib/siteUrl";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: { absolute: "Početna | Adnan Gosto" },
+  title: { absolute: "Adnan Gosto | IFBB Pro trener i online coaching" },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
