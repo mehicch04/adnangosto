@@ -27,6 +27,16 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: { absolute: "Početna | Adnan Gosto" },
   alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "hr_HR",
+    siteName: "Adnan Gosto",
+    url: "/",
+    title: "Adnan Gosto | IFBB Pro trener",
+    description:
+      "Tvoja forma. Tvoj tempo. Online coaching uz plan treninga i prehrane složen prema tebi.",
+    images: [{ url: "/opengraph-image.jpg?v=2", width: 1200, height: 630, alt: "Adnan Gosto" }],
+  },
 };
 
 export default async function HomePage() {

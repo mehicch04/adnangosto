@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Adnan Gosto",
       title: `${pkg.name} | Adnan Gosto`,
       description: pkg.tagline,
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Adnan Gosto" }],
+      images: [{ url: "/opengraph-image.jpg?v=2", width: 1200, height: 630, alt: "Adnan Gosto" }],
     },
   };
 }
